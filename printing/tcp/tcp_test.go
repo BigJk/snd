@@ -133,15 +133,15 @@ func TestPrintRejectsInvalidEndpoints(t *testing.T) {
 		"",
 		"   ",
 		"printer",
-		"192.168.188.14",
-		"192.168.188.14:",
+		"192.168.1.100",
+		"192.168.1.100:",
 		":9100",
-		"192.168.188.14:0",
-		"192.168.188.14:70000",
-		"192.168.188.14:-1",
-		"192.168.188.14:notaport",
+		"192.168.1.100:0",
+		"192.168.1.100:70000",
+		"192.168.1.100:-1",
+		"192.168.1.100:notaport",
 		"2001:db8::1:9100",
-		"http://192.168.188.14:9100",
+		"http://192.168.1.100:9100",
 	}
 
 	printer := &TCP{}
@@ -159,10 +159,10 @@ func TestPrintRejectsInvalidEndpoints(t *testing.T) {
 
 func TestValidateEndpointAcceptsCommonFormats(t *testing.T) {
 	cases := map[string]string{
-		"192.168.188.14:9100":         "192.168.188.14:9100",
-		" 192.168.188.14:9100\n":      "192.168.188.14:9100",
+		"192.168.1.100:9100":          "192.168.1.100:9100",
+		" 192.168.1.100:9100\n":       "192.168.1.100:9100",
 		"printer.example.local:9100":  "printer.example.local:9100",
-		"EPSONC77F84.local:9100":      "EPSONC77F84.local:9100",
+		"PRINTER-01.local:9100":       "PRINTER-01.local:9100",
 		"[2001:db8::1]:9100":          "[2001:db8::1]:9100",
 		"[fe80::1%eth0]:9100":         "[fe80::1%eth0]:9100",
 		"localhost:65535":             "localhost:65535",

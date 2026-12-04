@@ -39,6 +39,7 @@ or a letter that the group found to little character sheets of your players to u
   - Raw USB Printing
   - CUPS (Linux, Mac)
   - Serial
+  - Network / TCP Printing (raw ESC/POS over Wi-Fi or Ethernet, all platforms)
   - Android USB Printing
 - Import & Export templates and data sources
 - Fast access to external [data sources](https://sales-and-dungeons.app/docs/data-source/) like Open5e (instant access to SRD monsters, spells and more)
@@ -127,6 +128,26 @@ In general the rule of thumb is:
 - A lot of older Serial printer (like Metapace T-1) also support it
 
 More specific information about tested printers can be found in the wiki: [Printer-Settings](https://sales-and-dungeons.app/docs/printer/models/)
+
+### Network Printing (TCP)
+
+ESC/POS printers with a Wi-Fi or Ethernet interface can be used directly over the network with the **TCP Printing** printer type. It works the same way on Windows, Linux, macOS, headless/Docker builds and Android: S&D opens a plain TCP connection to the printer and writes the generated ESC/POS data unmodified. No printer driver, Windows print spooler, CUPS installation, vendor SDK, USB or Bluetooth connection is needed.
+
+Example configuration (Settings → Printer):
+
+```
+Type:     TCP Printing
+Endpoint: 192.168.1.100:9100
+Width:    576
+```
+
+- **Endpoint** is `host:port`. The host can be an IPv4 address, a hostname (for example `printer.local:9100`, if your system can resolve it) or an IPv6 address in brackets (`[2001:db8::1]:9100`). Port `9100` ("RAW" / "JetDirect" printing) is common, but check the manual or the network status sheet of your printer.
+- **Width** is the printable width in dots, for example `576` for most 80 mm printers (72 mm printable at 203 dpi) or `384` for most 58 mm printers.
+- The printer has to support raw ESC/POS over TCP. Printers that only offer IPP, HTTP or vendor specific XML protocols (like Epson ePOS-Print) are not supported by this printer type.
+- The device running S&D and the printer have to be able to reach each other (same network or routed networks, no client isolation on the Wi-Fi). Using a fixed IP address for the printer is recommended.
+- TCP printers are not discovered automatically, so the devices page won't list them. Enter the endpoint manually in the printer settings; this doesn't mean TCP printing is unsupported.
+- A successful print in S&D means the data was delivered to the printer. It can't confirm that the printer actually printed it (for example if it is out of paper).
+- Raw TCP printing is unencrypted and unauthenticated. Only use such printers in trusted networks and never expose port 9100 to the internet. Security features on the printer (for example disabled raw printing or "secure printing" settings) can block raw TCP jobs; S&D does not change any printer or system settings.
 
 ## How It Works
 

@@ -74,3 +74,15 @@ GOOS=android GOARCH=arm64 go list -m -json -tags=android all >/dev/null
 The Android printer appears in S&D as `Android USB Printing`. Endpoint values use
 the same `vendor_id:product_id:endpoint_address` shape as the desktop raw USB
 printer, for example `0416:5011:03`.
+
+Network printers are supported through the shared Go `TCP Printing` printer
+(the same implementation as on desktop, see `printing/tcp`). It uses the
+`android.permission.INTERNET` permission that the app already requests; no
+Bluetooth, USB or location permission is involved. Select `TCP Printing` in
+the printer settings and enter the printer as `host:port`, for example
+`192.168.1.100:9100`.
+
+Changes to the Go code (for example newly registered printers) only reach the
+app through a rebuilt `android/app/libs/sndmobile.aar`. `build_android.sh`
+regenerates it on every run before Gradle packages the APK; when building with
+Gradle alone, run the `gomobile bind` command above first.

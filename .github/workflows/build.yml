@@ -103,15 +103,16 @@ jobs:
         if: matrix.libusb
         uses: msys2/setup-msys2@v2
         with:
+          msystem: UCRT64
           path-type: inherit # needs access to other executables like go
-          install: git mingw-w64-x86_64-cc mingw-w64-x86_64-pkg-config mingw-w64-x86_64-libusb
+          install: git mingw-w64-ucrt-x86_64-cc mingw-w64-ucrt-x86_64-pkg-config mingw-w64-ucrt-x86_64-libusb
       - name: Check for libusb
         if: matrix.libusb
         shell: msys2 {0}
         run: |
           pkg-config --cflags libusb-1.0
           pkg-config --libs libusb-1.0
-          ls D:/a/_temp/msys64/mingw64/bin/libusb-1.0.dll
+          ls D:/a/_temp/msys64/ucrt64/bin/libusb-1.0.dll
       - name: Build App
         uses: ./.github/actions/build-app
         with:
@@ -119,7 +120,7 @@ jobs:
           arch: ${{ matrix.arch }}
           tags: ${{ matrix.tags }}
           artifact-name: ${{ matrix.artifact-name }}
-          libusb-path: ${{ matrix.libusb && 'D:/a/_temp/msys64/mingw64/bin/libusb-1.0.dll' || null }}
+          libusb-path: ${{ matrix.libusb && 'D:/a/_temp/msys64/ucrt64/bin/libusb-1.0.dll' || null }}
 
   # macOS AMD64
   build-darwin-amd64-app:
@@ -156,7 +157,7 @@ jobs:
   # macOS ARM64 (m1, m2, m3, mX)
   build-darwin-arm64-app:
     name: Build ${{ matrix.artifact-name }}
-    runs-on: macos-14
+    runs-on: macos-15
     needs: build-frontend
     strategy:
       matrix:
@@ -213,7 +214,7 @@ jobs:
           java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4

@@ -39,6 +39,7 @@ or a letter that the group found to little character sheets of your players to u
   - Raw USB Printing
   - CUPS (Linux, Mac)
   - Serial
+  - Network / TCP Printing (raw ESC/POS over Wi-Fi or Ethernet, all platforms)
   - Android USB Printing
 - Import & Export templates and data sources
 - Fast access to external [data sources](https://sales-and-dungeons.app/docs/data-source/) like Open5e (instant access to SRD monsters, spells and more)

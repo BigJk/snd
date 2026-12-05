@@ -15,9 +15,9 @@ import (
 	"github.com/BigJk/snd"
 	"github.com/BigJk/snd/database"
 	"github.com/BigJk/snd/database/badger"
+	"github.com/BigJk/snd/printing"
+	"github.com/BigJk/snd/printing/common"
 	"github.com/BigJk/snd/printing/cups"
-	"github.com/BigJk/snd/printing/dump"
-	"github.com/BigJk/snd/printing/remote"
 	"github.com/BigJk/snd/printing/serial"
 	"github.com/BigJk/snd/rendering"
 	"github.com/BigJk/snd/server"
@@ -96,19 +96,32 @@ func openDatabase() database.Database {
 	return db
 }
 
+// desktopPrinters returns the printers that are available in every desktop
+// and headless build. Printers that need a specific OS or build tag (Windows
+// Direct Printing, Raw USB Printing, Preview Printing) are added by their own
+// files through serverOptions.
+func desktopPrinters() []printing.Printer {
+	return append([]printing.Printer{
+		&cups.CUPS{},
+		&cups.CUPSImage{},
+		&cups.CUPSIPP{},
+		&serial.Serial{},
+	}, common.Printers()...)
+}
+
 func startServer(db database.Database, debug bool) {
 	rand.Seed(time.Now().UnixNano())
 
-	s, err := server.New(db, append(serverOptions,
+	options := append([]server.Option{}, serverOptions...)
+	options = append(options,
 		server.WithDataDir(sndDataDir),
 		server.WithDebug(debug),
-		server.WithPrinter(&cups.CUPS{}),
-		server.WithPrinter(&cups.CUPSImage{}),
-		server.WithPrinter(&cups.CUPSIPP{}),
-		server.WithPrinter(&remote.Remote{}),
-		server.WithPrinter(&serial.Serial{}),
-		server.WithPrinter(&dump.Dump{}))...,
 	)
+	for _, p := range desktopPrinters() {
+		options = append(options, server.WithPrinter(p))
+	}
+
+	s, err := server.New(db, options...)
 	if err != nil {
 		panic(err)
 	}

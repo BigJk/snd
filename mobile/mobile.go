@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"github.com/BigJk/snd/database/badger"
+	"github.com/BigJk/snd/printing"
 	"github.com/BigJk/snd/printing/androidbt"
 	"github.com/BigJk/snd/printing/androidusb"
-	"github.com/BigJk/snd/printing/dump"
-	"github.com/BigJk/snd/printing/remote"
+	"github.com/BigJk/snd/printing/common"
 	"github.com/BigJk/snd/rendering"
 	"github.com/BigJk/snd/server"
 )
@@ -123,16 +123,17 @@ func (s *Server) Start(bindAddr string, debug bool) error {
 	defaultSettings.PrinterType = androidusb.PrinterName
 	defaultSettings.PrinterEndpoint = ""
 
-	srv, err := server.New(db,
+	options := []server.Option{
 		server.WithDataDir(s.data),
 		server.WithDebug(debug),
 		server.WithDefaultSettings(defaultSettings),
-		server.WithPrinter(androidusb.New(s.bridge)),
-		server.WithPrinter(androidbt.New(s.bt)),
-		server.WithPrinter(&remote.Remote{}),
-		server.WithPrinter(&dump.Dump{}),
 		server.WithFilePicker(s.picker),
-	)
+	}
+	for _, p := range s.printers() {
+		options = append(options, server.WithPrinter(p))
+	}
+
+	srv, err := server.New(db, options...)
 	if err != nil {
 		_ = db.Close()
 		return err
@@ -148,6 +149,16 @@ func (s *Server) Start(bindAddr string, debug bool) error {
 	}()
 
 	return nil
+}
+
+// printers returns the printers available on Android: the Android USB and
+// Bluetooth bridges plus all platform independent printers (including TCP
+// Printing, which uses Go's network stack directly and needs no bridge).
+func (s *Server) printers() []printing.Printer {
+	return append([]printing.Printer{
+		androidusb.New(s.bridge),
+		androidbt.New(s.bt),
+	}, common.Printers()...)
 }
 
 func (s *Server) Stop() error {

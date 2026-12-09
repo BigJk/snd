@@ -21,6 +21,7 @@ func New() *Memory {
 		entries:    map[string]map[string]snd.Entry{},
 		generators: map[string]snd.Generator{},
 		sources:    map[string]snd.DataSource{},
+		kv:         map[string]string{},
 	}
 }
 

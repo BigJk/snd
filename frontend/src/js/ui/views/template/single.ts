@@ -6,6 +6,7 @@ import Entry from 'js/types/entry';
 import Template, { sanitizeConfig } from 'js/types/template';
 import * as AI from 'js/core/ai';
 import * as API from 'js/core/api';
+import { encodeRouteParam } from 'js/core/route-param';
 import store, { settings } from 'js/core/store';
 import { render } from 'js/core/templating';
 
@@ -216,7 +217,7 @@ export default (): m.Component<SingleTemplateProps> => {
 								icon: 'create',
 								className: '.mr2',
 								disabled: entry.source?.startsWith('ds:'),
-								onClick: () => m.route.set(`/template/${buildId('template', state.template!)}/edit/${btoa(entry.id)}`),
+								onClick: () => m.route.set(`/template/${buildId('template', state.template!)}/edit/${encodeRouteParam(entry.id)}`),
 							}),
 						),
 						m(

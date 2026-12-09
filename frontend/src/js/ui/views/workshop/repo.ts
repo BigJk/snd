@@ -11,6 +11,7 @@ import Generator from 'js/types/generator';
 import Template from 'js/types/template';
 import { Package, Repo } from 'src/js/types/public-list';
 import * as API from 'js/core/api';
+import { decodeRouteParam } from 'js/core/route-param';
 import store from 'js/core/store';
 
 import Button from 'js/ui/shoelace/button';
@@ -155,7 +156,7 @@ export default (): m.Component<WorkshopRepoProps> => {
 
 		for (const p of filtered()) {
 			if (!exists(p)) {
-				await download(atob(attrs.repo), p);
+				await download(decodeRouteParam(attrs.repo), p);
 			}
 		}
 	};
@@ -244,7 +245,7 @@ export default (): m.Component<WorkshopRepoProps> => {
 						selected: state.selectedVersion,
 						onInput: (e) => {
 							state.selectedVersion = e.target.value;
-							fetchPackages(atob(attrs.repo));
+							fetchPackages(decodeRouteParam(attrs.repo));
 						},
 					}),
 				),
@@ -295,7 +296,7 @@ export default (): m.Component<WorkshopRepoProps> => {
 										icon: 'download',
 										disabled: state.inDownload,
 										loading: state.inDownload,
-										onClick: () => download(atob(attrs.repo), p),
+										onClick: () => download(decodeRouteParam(attrs.repo), p),
 									},
 									exists(p) ? 'Re-Download' : 'Download',
 								),
@@ -306,14 +307,18 @@ export default (): m.Component<WorkshopRepoProps> => {
 
 	return {
 		oncreate({ attrs }) {
-			fetchRepo(atob(attrs.repo));
+			fetchRepo(decodeRouteParam(attrs.repo));
 		},
 		view({ attrs }) {
 			return m(
 				Base,
 				{
 					title: m(Breadcrumbs, {
-						items: [{ link: '/workshop', label: 'Workshop' }, { link: `/workshop/${attrs.id}`, label: atob(attrs.id) }, { label: atob(attrs.repo) }],
+						items: [
+							{ link: '/workshop', label: 'Workshop' },
+							{ link: `/workshop/${attrs.id}`, label: decodeRouteParam(attrs.id) },
+							{ label: decodeRouteParam(attrs.repo) },
+						],
 					}),
 					active: 'workshop',
 					classNameContainer: '.pa3',

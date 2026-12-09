@@ -287,7 +287,7 @@ func RegisterPrint(route *echo.Group, extern *echo.Group, db database.Database, 
 			return err
 		}
 
-		html, err := rendering.ExtractHTML(fmt.Sprintf("http://127.0.0.1:7123/#!/extern-print/template/%s/%s/%s", tmplId, base64.StdEncoding.EncodeToString(entryJson), base64.StdEncoding.EncodeToString(configJson)), "#render-done")
+		html, err := rendering.ExtractHTML(externTemplateURL(tmplId, entryJson, configJson), "#render-done")
 		if err != nil {
 			return err
 		}
@@ -336,7 +336,7 @@ func RegisterPrint(route *echo.Group, extern *echo.Group, db database.Database, 
 			return err
 		}
 
-		html, err := rendering.ExtractHTML(fmt.Sprintf("http://127.0.0.1:7123/#!/extern-print/generator/%s/%s", genId, base64.StdEncoding.EncodeToString(configJson)), "#render-done")
+		html, err := rendering.ExtractHTML(externGeneratorURL(genId, configJson), "#render-done")
 		if err != nil {
 			return err
 		}
@@ -467,7 +467,7 @@ func RegisterPrint(route *echo.Group, extern *echo.Group, db database.Database, 
 			if err != nil {
 				return err
 			}
-			tmplHtml, err := rendering.ExtractHTML(fmt.Sprintf("http://127.0.0.1:7123/#!/extern-print/template/%s/%s/%s", id, base64.StdEncoding.EncodeToString(entryJson), base64.StdEncoding.EncodeToString([]byte("{}"))), "#render-done")
+			tmplHtml, err := rendering.ExtractHTML(externTemplateURL(id, entryJson, []byte("{}")), "#render-done")
 			if err != nil {
 				return err
 			}
@@ -489,7 +489,7 @@ func RegisterPrint(route *echo.Group, extern *echo.Group, db database.Database, 
 				}
 			}
 
-			genHtml, err := rendering.ExtractHTML(fmt.Sprintf("http://127.0.0.1:7123/#!/extern-print/generator/%s/%s", id, base64.StdEncoding.EncodeToString([]byte("{}"))), "#render-done")
+			genHtml, err := rendering.ExtractHTML(externGeneratorURL(id, []byte("{}")), "#render-done")
 			if err != nil {
 				return err
 			}

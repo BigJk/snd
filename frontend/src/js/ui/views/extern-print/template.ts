@@ -2,6 +2,7 @@ import m from 'mithril';
 
 import Template, { sanitizeConfig } from 'js/types/template';
 import * as API from 'js/core/api';
+import { decodeRouteParamJSON } from 'js/core/route-param';
 import { settings } from 'js/core/store';
 import { addEntryMeta, render } from 'js/core/templating';
 
@@ -28,7 +29,7 @@ export default (): m.Component<ExternPrintProps> => {
 	return {
 		oninit({ attrs }) {
 			state.id = attrs.id;
-			state.json = JSON.parse(atob(attrs.json));
+			state.json = decodeRouteParamJSON(attrs.json);
 			state.tmpl = attrs.tmpl;
 
 			API.exec<Template>(API.GET_TEMPLATE, state.id)
@@ -37,7 +38,7 @@ export default (): m.Component<ExternPrintProps> => {
 						it: addEntryMeta(state.json, state.json.data),
 						images: tmpl.images,
 						sources: tmpl.dataSources,
-						config: sanitizeConfig(tmpl, JSON.parse(atob(attrs.config))),
+						config: sanitizeConfig(tmpl, decodeRouteParamJSON(attrs.config)),
 						settings: settings.value,
 					})
 						.then((res) => {

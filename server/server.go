@@ -16,6 +16,7 @@ import (
 	"github.com/BigJk/snd/rpc/bind"
 
 	"github.com/BigJk/snd/database"
+	"github.com/BigJk/snd/secrets"
 	"github.com/labstack/echo/v4/middleware"
 	"github.com/patrickmn/go-cache"
 	"gopkg.in/olahol/melody.v1"
@@ -59,6 +60,7 @@ type Server struct {
 	filePicker       rpc.FilePicker
 	defaultSettings  snd.Settings
 	additionalRoutes []func(e *echo.Group)
+	secretStore      secrets.Store
 }
 
 // New creates a new instance of the S&D server.
@@ -115,6 +117,15 @@ func WithFilePicker(filePicker rpc.FilePicker) Option {
 func WithDefaultSettings(settings snd.Settings) Option {
 	return func(s *Server) error {
 		s.defaultSettings = settings
+		return nil
+	}
+}
+
+// WithSecretStore sets the store for credentials of package repositories. The default is the
+// credential store of the operating system.
+func WithSecretStore(store secrets.Store) Option {
+	return func(s *Server) error {
+		s.secretStore = store
 		return nil
 	}
 }
@@ -219,6 +230,10 @@ func (s *Server) Start(bindAddr string) error {
 	rpc.RegisterPrintCommand(api, s.db, s.printers)
 	rpc.RegisterSync(api, s.m, s.db)
 	rpc.RegisterGit(api, s.db)
+	if s.secretStore == nil {
+		s.secretStore = secrets.Default()
+	}
+	rpc.RegisterRepositories(api, s.db, s.secretStore)
 	rpc.RegisterCloud(api, s.db)
 	rpc.RegisterAI(api, s.db)
 	rpc.RegisterFileBrowser(api, s.filePicker)

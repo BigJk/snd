@@ -7,6 +7,7 @@ import { encodeRouteParam } from 'js/core/route-param';
 import IconButton from 'js/ui/shoelace/icon-button';
 
 import Title from 'js/ui/components/atomic/title';
+import PackageSources from 'js/ui/components/package-sources';
 import Base from 'js/ui/components/view-layout/base';
 import HorizontalProperty from 'src/js/ui/components/horizontal-property';
 import CenterContainer from 'src/js/ui/components/layout/center-container';
@@ -56,6 +57,7 @@ export default (): m.Component => {
 								),
 							),
 						),
+						m(PackageSources, { onChange: fetchPackageRepos }),
 					]),
 				]),
 			);

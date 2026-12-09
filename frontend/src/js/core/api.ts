@@ -81,6 +81,12 @@ export const GET_PUBLIC_LIST = 'getPublicPackages';
 export const GET_PACKAGES = 'getPackages';
 export const GET_REPO = 'getRepo';
 export const IMPORT_PACKAGE = 'importPackage';
+export const GET_PACKAGE_REPOSITORIES = 'getPackageRepositories';
+export const SAVE_PACKAGE_REPOSITORY = 'savePackageRepository';
+export const DELETE_PACKAGE_REPOSITORY = 'deletePackageRepository';
+export const DELETE_PACKAGE_REPOSITORY_CREDENTIAL = 'deletePackageRepositoryCredential';
+export const GET_REPOSITORY_PACKAGES = 'getRepositoryPackages';
+export const INSTALL_REPOSITORY_PACKAGE = 'installRepositoryPackage';
 
 // Printer
 export const GET_AVAILABLE_PRINTER = 'getAvailablePrinter';

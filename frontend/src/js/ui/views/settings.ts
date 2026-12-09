@@ -16,6 +16,7 @@ import Title from 'js/ui/components/atomic/title';
 import HorizontalProperty from 'js/ui/components/horizontal-property';
 import Flex from 'js/ui/components/layout/flex';
 import { openPromptModal } from 'js/ui/components/modals/prompt';
+import PackageSources from 'js/ui/components/package-sources';
 import FullscreenLoader from 'js/ui/components/portal/fullscreen-loader';
 import Base from 'js/ui/components/view-layout/base';
 import PropertyEdit, { PropertyEditProps } from 'js/ui/components/view-layout/property-edit';
@@ -293,20 +294,18 @@ export default (): m.Component => {
 										description: 'The languages that will be used for spellchecking (e.g. en-US, de, fr)',
 										arrayType: 'string',
 									},
-									packageRepos: {
-										label: 'Package Repositories',
-										description: 'Custom repositories besides the default that will be used for installing packages',
-										arrayType: 'string',
-									},
 									allowNetworkAccess: {
 										label: 'Allow Network Access',
 										description:
 											'Allow other devices on your network to access Sales & Dungeons (port 7123). Anyone on the network can then read and change your data, so only enable this on trusted networks. Requires a restart.',
 									},
 								},
-								show: ['spellcheckerLanguages', 'packageRepos', 'allowNetworkAccess'],
+								show: ['spellcheckerLanguages', 'allowNetworkAccess'],
 								onChange: onChangeSettings,
 							} as PropertyEditProps<Settings>),
+							//
+							// Package Sources (saved by the component itself)
+							m(PackageSources, { onChange: () => (settingsCopy = { ...settingsCopy, packageRepos: settings.value.packageRepos }) }),
 							//
 							// Printer Commands
 							m(PropertyHeader, {

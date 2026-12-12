@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Repo
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup Bun
       uses: oven-sh/setup-bun@v2
       with:
@@ -34,9 +34,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Repo
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup Go environment
-      uses: actions/setup-go@v5
+      uses: actions/setup-go@v7
       with:
         cache: true
         go-version-file: go.mod

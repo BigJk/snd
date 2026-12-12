@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -23,7 +23,7 @@ jobs:
         working-directory: frontend
         run: bun run build
       - name: Archive Frontend
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: snd-frontend
           path: frontend/dist
@@ -66,7 +66,7 @@ jobs:
             artifact-name: "snd-linux-armv7-headless"
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install libusb
         if: matrix.libusb
         run: sudo apt-get install libusb-1.0-0-dev pkg-config && pkg-config --cflags libusb-1.0
@@ -96,7 +96,7 @@ jobs:
             artifact-name: "snd-windows-libusb"
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Prepare libusb
         if: matrix.libusb
         uses: msys2/setup-msys2@v2
@@ -140,7 +140,7 @@ jobs:
 
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install libusb
         if: matrix.libusb
         run: brew install libusb pkg-config && pkg-config --cflags libusb-1.0
@@ -171,7 +171,7 @@ jobs:
             mac-app-bundle: "true"
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install libusb
         if: matrix.libusb
         run: brew install libusb pkg-config && pkg-config --cflags libusb-1.0
@@ -190,23 +190,23 @@ jobs:
 
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download Frontend
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: snd-frontend
           path: frontend/dist
 
       - name: Setup Go environment
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           cache: true
           go-version-file: go.mod
           cache-dependency-path: go.sum
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -263,7 +263,7 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs "$APK"
 
       - name: Archive Android Build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           path: build/release/
           name: snd-android-${{ github.ref_name }}
@@ -274,9 +274,9 @@ jobs:
     needs: [build-linux-app, build-windows-app, build-darwin-amd64-app, build-darwin-arm64-app, build-android-app]
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Download Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: build/release
       - name: Check release files
@@ -304,7 +304,7 @@ jobs:
             zip -r "${i%/}.zip" "$i"
           done
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           draft: false
           fail_on_unmatched_files: true

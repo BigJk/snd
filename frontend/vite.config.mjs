@@ -22,8 +22,6 @@ export default defineConfig({
 		format: 'es',
 	},
 	build: {
-		// The desktop app ships Electron 21 (Chromium 106), which is older than Vite's default baseline (Chrome 111).
-		target: ['chrome106', 'edge111', 'firefox114', 'safari16.4'],
 		outDir: '../dist',
 		emptyOutDir: true,
 	},

@@ -56,7 +56,7 @@ export default (): m.Component => ({
 					]),
 				),
 				m(BoxVersion, {
-					newVersion: !store.value.version.latest?.newest,
+					newVersion: store.value.version.latest ? !store.value.version.latest.newest : null,
 					newVersionTag: store.value.version.latest?.tag.name ?? '',
 				}),
 			]),

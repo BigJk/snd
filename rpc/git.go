@@ -1,11 +1,12 @@
 package rpc
 
 import (
-	"github.com/BigJk/snd/rpc/bind"
+	"fmt"
 	"time"
 
 	"github.com/BigJk/snd/database"
 	"github.com/BigJk/snd/git"
+	"github.com/BigJk/snd/rpc/bind"
 	"github.com/labstack/echo/v4"
 )
 
@@ -69,45 +70,24 @@ func RegisterGit(route *echo.Group, db database.Database) {
 		}
 
 		for i := range packages {
-			switch packages[i].Type {
-			case "template":
-				if packages[i].Template.ID() == id {
-					if err := db.SaveTemplate(*packages[i].Template); err != nil {
-						return err
-					}
-
-					for j := range packages[i].Entries {
-						if err := db.SaveEntry(packages[i].Template.ID(), packages[i].Entries[j]); err != nil {
-							// TODO: log
-						}
-					}
-
-					return nil
-				}
-			case "generator":
-				if packages[i].Generator.ID() == id {
-					if err := db.SaveGenerator(*packages[i].Generator); err != nil {
-						return err
-					}
-					return nil
-				}
-			case "data source":
-				if packages[i].DataSource.ID() == id {
-					if err := db.SaveSource(*packages[i].DataSource); err != nil {
-						return err
-					}
-
-					for j := range packages[i].Entries {
-						if err := db.SaveEntry(packages[i].DataSource.ID(), packages[i].Entries[j]); err != nil {
-							// TODO: log
-						}
-					}
-
-					return nil
-				}
+			if packageID(packages[i]) == id {
+				return installPackage(db, packages[i])
 			}
 		}
 
-		return nil
+		return fmt.Errorf("package %s not found in version %s", id, tag["name"])
 	})
+}
+
+// packageID returns the id of the template, data source or generator a package contains.
+func packageID(pkg git.Package) string {
+	switch {
+	case pkg.Template != nil:
+		return pkg.Template.ID()
+	case pkg.DataSource != nil:
+		return pkg.DataSource.ID()
+	case pkg.Generator != nil:
+		return pkg.Generator.ID()
+	}
+	return ""
 }

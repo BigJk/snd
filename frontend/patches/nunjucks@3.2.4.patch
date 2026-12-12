@@ -1,0 +1,26 @@
+diff --git a/browser/nunjucks.js b/browser/nunjucks.js
+index 573ba8d5fbb2e9ef46afc4e95aa11d4dfbbf60ca..a716ef78133fbfd81581846c795a7be28287e9fb 100644
+--- a/browser/nunjucks.js
++++ b/browser/nunjucks.js
+@@ -5531,7 +5531,7 @@ function _liftFilters(node, asyncFilters, prop) {
+     var symbol;
+     if (descNode instanceof nodes.Block) {
+       return descNode;
+-    } else if (descNode instanceof nodes.Filter && lib.indexOf(asyncFilters, descNode.name.value) !== -1 || descNode instanceof nodes.CallExtensionAsync) {
++    } else if (descNode instanceof nodes.Filter && lib.indexOf(asyncFilters, descNode.name.value) !== -1 || descNode instanceof nodes.FilterAsync) {
+       symbol = new nodes.Symbol(descNode.lineno, descNode.colno, gensym());
+       children.push(new nodes.FilterAsync(descNode.lineno, descNode.colno, descNode.name, descNode.args, symbol));
+     }
+diff --git a/src/transformer.js b/src/transformer.js
+index b11e91ce9906253fbbe91fc3c8795858de1ce497..c050eafd9feb85137f692b75b3665910714cfd2f 100644
+--- a/src/transformer.js
++++ b/src/transformer.js
+@@ -71,7 +71,7 @@ function _liftFilters(node, asyncFilters, prop) {
+     var symbol;
+     if (descNode instanceof nodes.Block) {
+       return descNode;
+-    } else if (descNode instanceof nodes.Filter && lib.indexOf(asyncFilters, descNode.name.value) !== -1 || descNode instanceof nodes.CallExtensionAsync) {
++    } else if (descNode instanceof nodes.Filter && lib.indexOf(asyncFilters, descNode.name.value) !== -1 || descNode instanceof nodes.FilterAsync) {
+       symbol = new nodes.Symbol(descNode.lineno, descNode.colno, gensym());
+       children.push(new nodes.FilterAsync(descNode.lineno, descNode.colno, descNode.name, descNode.args, symbol));
+     }

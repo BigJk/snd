@@ -1,33 +1,21 @@
 {
   "compilerOptions": {
-    "target": "es2015",
-    "module": "commonjs",
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["dom", "dom.iterable", "es2022"],
+    "useDefineForClassFields": false,
     "esModuleInterop": true,
-    "lib": [
-      "dom",
-      "es2015",
-      "es2018",
-      "es2020",
-      "es2021"
-    ],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vite/client"],
     "strict": true,
-    "baseUrl": "./",
     "paths": {
-      "src/*": [
-        "./src/*"
-      ],
-      "js/*": [
-        "./src/js/*"
-      ],
-      "assets/*": [
-        "./src/assets/*"
-      ],
-      "css/*": [
-        "./src/css/*"
-      ]
+      "src/*": ["./src/*"],
+      "js/*": ["./src/js/*"],
+      "assets/*": ["./src/assets/*"],
+      "css/*": ["./src/css/*"]
     }
   },
-  "include": [
-    "src/**/*"
-  ]
+  "include": ["src/**/*"]
 }

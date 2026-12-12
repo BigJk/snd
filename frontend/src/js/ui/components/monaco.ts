@@ -6,6 +6,9 @@ import * as monaco from 'monaco-editor';
 import { IModelDeltaDecoration } from 'monaco-editor';
 
 import guid from 'js/core/guid';
+
+import 'js/core/monaco/environment';
+
 import type { CompletionFunction } from 'js/core/monaco/completion';
 import * as monacoCompletion from 'js/core/monaco/completion';
 // @ts-ignore

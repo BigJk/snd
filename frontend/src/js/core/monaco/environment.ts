@@ -1,9 +1,8 @@
-import type { Environment } from 'monaco-editor';
-import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
-import CssWorker from 'monaco-editor/esm/vs/language/css/css.worker?worker';
-import HtmlWorker from 'monaco-editor/esm/vs/language/html/html.worker?worker';
-import JsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker';
-import TsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker';
+import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
+import CssWorker from 'monaco-editor/language/css/css.worker?worker';
+import HtmlWorker from 'monaco-editor/language/html/html.worker?worker';
+import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
+import TsWorker from 'monaco-editor/language/typescript/ts.worker?worker';
 
 /**
  * Tells monaco how to spawn its language workers. Uses Vite's native `?worker`
@@ -31,5 +30,4 @@ self.MonacoEnvironment = {
 				return new EditorWorker();
 		}
 	},
-	// Monaco 0.39's typings wrongly mark `createTrustedTypesPolicy` as required.
-} as Environment;
+};

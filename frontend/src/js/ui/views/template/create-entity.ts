@@ -5,6 +5,7 @@ import { buildId } from 'js/types/basic-info';
 import Entry from 'js/types/entry';
 import Template from 'js/types/template';
 import * as API from 'js/core/api';
+import { decodeRouteParam } from 'js/core/route-param';
 import { buildSchema, getInputTypeByElemType, initialData, objectPathToSchema, readableName, SchemaNode, SchemaRoot } from 'js/core/schema';
 
 import IconButton from 'js/ui/shoelace/icon-button';
@@ -173,7 +174,7 @@ export default (): m.Component<CreateTemplateEntityProps> => {
 				state.data = initialData(state.schema);
 
 				if (attrs.eid) {
-					API.exec<Entry>(API.GET_ENTRY, attrs.id, atob(attrs.eid))
+					API.exec<Entry>(API.GET_ENTRY, attrs.id, decodeRouteParam(attrs.eid))
 						.then((entry) => {
 							state.data = entry.data;
 							state.name = entry.name;

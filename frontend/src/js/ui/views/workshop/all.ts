@@ -2,6 +2,7 @@ import m from 'mithril';
 
 import PublicList from 'src/js/types/public-list';
 import * as API from 'js/core/api';
+import { encodeRouteParam } from 'js/core/route-param';
 
 import IconButton from 'js/ui/shoelace/icon-button';
 
@@ -51,7 +52,7 @@ export default (): m.Component => {
 								m(
 									Flex,
 									{ justify: 'end' },
-									m(IconButton, { intend: 'primary', icon: 'link', onClick: () => m.route.set(`/workshop/${btoa(pl.name)}`) }, 'Browse'),
+									m(IconButton, { intend: 'primary', icon: 'link', onClick: () => m.route.set(`/workshop/${encodeRouteParam(pl.name)}`) }, 'Browse'),
 								),
 							),
 						),

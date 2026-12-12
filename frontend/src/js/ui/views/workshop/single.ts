@@ -2,6 +2,7 @@ import m from 'mithril';
 
 import PublicList from 'js/types/public-list';
 import * as API from 'js/core/api';
+import { decodeRouteParam, encodeRouteParam } from 'js/core/route-param';
 
 import Input from 'js/ui/shoelace/input';
 
@@ -33,7 +34,7 @@ export default (): m.Component<WorkshopProps> => {
 	const fetchPackageRepos = (attrs: WorkshopProps) => {
 		API.exec<PublicList[]>(API.GET_PUBLIC_LIST)
 			.then((packageRepos) => {
-				state.list = packageRepos.find((pr) => pr.name === atob(attrs.id)) ?? null;
+				state.list = packageRepos.find((pr) => pr.name === decodeRouteParam(attrs.id)) ?? null;
 			})
 			.catch(error);
 	};
@@ -90,7 +91,7 @@ export default (): m.Component<WorkshopProps> => {
 								}
 								return (e.url + e.name + e.description).toLowerCase().includes(state.search.toLowerCase());
 							})
-							.map((e) => m(WorkshopBox, { repo: e, onClick: () => m.route.set(`/workshop/${attrs.id}/${btoa(e.url)}`) })),
+							.map((e) => m(WorkshopBox, { repo: e, onClick: () => m.route.set(`/workshop/${attrs.id}/${encodeRouteParam(e.url)}`) })),
 					),
 				]),
 			);

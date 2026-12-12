@@ -2,6 +2,7 @@ import m from 'mithril';
 
 import Generator, { sanitizeConfig, seed } from 'js/types/generator';
 import * as API from 'js/core/api';
+import { decodeRouteParamJSON } from 'js/core/route-param';
 import { settings } from 'js/core/store';
 import { render } from 'js/core/templating';
 
@@ -32,7 +33,7 @@ export default (): m.Component<ExternPrintProps> => {
 
 			API.exec<Generator>(API.GET_GENERATOR, state.id)
 				.then((gen) => {
-					const rawConfig = JSON.parse(atob(attrs.config));
+					const rawConfig = decodeRouteParamJSON<Record<string, any>>(attrs.config);
 					const config = sanitizeConfig(gen, rawConfig);
 					const aiEnabled = !!rawConfig['aiEnabled'];
 					const aiToken = rawConfig['aiToken'] ?? config['seed'] ?? seed();

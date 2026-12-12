@@ -9,13 +9,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/BigJk/snd/database/badger"
-	"github.com/BigJk/snd/printing"
-	"github.com/BigJk/snd/printing/androidbt"
-	"github.com/BigJk/snd/printing/androidusb"
-	"github.com/BigJk/snd/printing/common"
-	"github.com/BigJk/snd/rendering"
-	"github.com/BigJk/snd/server"
+	"github.com/BigJk/snd/internal/database/badger"
+	"github.com/BigJk/snd/internal/printing"
+	"github.com/BigJk/snd/internal/printing/androidbt"
+	"github.com/BigJk/snd/internal/printing/androidusb"
+	"github.com/BigJk/snd/internal/printing/common"
+	"github.com/BigJk/snd/internal/rendering"
+	"github.com/BigJk/snd/internal/server"
 )
 
 type Server struct {

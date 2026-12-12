@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/BigJk/snd/rpc/bind"
+	"github.com/BigJk/snd/internal/rpc/bind"
 	"github.com/iancoleman/strcase"
 	"strings"
 )

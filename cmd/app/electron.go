@@ -15,12 +15,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/BigJk/snd/database"
-	"github.com/BigJk/snd/electron"
-	"github.com/BigJk/snd/log"
-	"github.com/BigJk/snd/printing/preview"
-	"github.com/BigJk/snd/rendering"
-	"github.com/BigJk/snd/server"
+	"github.com/BigJk/snd/internal/database"
+	"github.com/BigJk/snd/internal/electron"
+	"github.com/BigJk/snd/internal/log"
+	"github.com/BigJk/snd/internal/printing/preview"
+	"github.com/BigJk/snd/internal/rendering"
+	"github.com/BigJk/snd/internal/server"
 	"github.com/labstack/echo/v4"
 )
 

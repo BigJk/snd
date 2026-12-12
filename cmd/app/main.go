@@ -10,17 +10,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/BigJk/snd/database/cloud"
+	"github.com/BigJk/snd/internal/database/cloud"
 
 	"github.com/BigJk/snd"
-	"github.com/BigJk/snd/database"
-	"github.com/BigJk/snd/database/badger"
-	"github.com/BigJk/snd/printing"
-	"github.com/BigJk/snd/printing/common"
-	"github.com/BigJk/snd/printing/cups"
-	"github.com/BigJk/snd/printing/serial"
-	"github.com/BigJk/snd/rendering"
-	"github.com/BigJk/snd/server"
+	"github.com/BigJk/snd/internal/database"
+	"github.com/BigJk/snd/internal/database/badger"
+	"github.com/BigJk/snd/internal/printing"
+	"github.com/BigJk/snd/internal/printing/common"
+	"github.com/BigJk/snd/internal/printing/cups"
+	"github.com/BigJk/snd/internal/printing/serial"
+	"github.com/BigJk/snd/internal/rendering"
+	"github.com/BigJk/snd/internal/server"
 )
 
 var serverOptions []server.Option

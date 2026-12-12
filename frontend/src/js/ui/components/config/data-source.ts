@@ -18,12 +18,11 @@ export default {
 				selected: string;
 			};
 
-			// @ts-ignore
 			return m(Select, {
 				selected: value.selected,
 				keys: sources.value.map((s) => buildId('source', s)),
-				name: sources.value.map((s) => `${s.name} (${s.author})`),
-				onInput: (e: any) => attrs.onChange({ ...value, selected: e.target.value }),
+				names: sources.value.map((s) => `${s.name} (${s.author})`),
+				onInput: (e) => attrs.onChange({ ...value, selected: e.value }),
 			});
 		},
 	}),

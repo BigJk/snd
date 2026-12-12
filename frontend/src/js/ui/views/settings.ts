@@ -301,7 +301,7 @@ export default (): m.Component => {
 									allowNetworkAccess: {
 										label: 'Allow Network Access',
 										description:
-											'Allow other devices on your network to access Sales & Dungeons (port 7123). Anyone on the network can then read and change your data, so only enable this on trusted networks. Requires a restart. Desktop only; ignored if the SND_BIND environment variable is set.',
+											'Allow other devices on your network to access Sales & Dungeons (port 7123). Anyone on the network can then read and change your data, so only enable this on trusted networks. Requires a restart.',
 									},
 								},
 								show: ['spellcheckerLanguages', 'packageRepos', 'allowNetworkAccess'],

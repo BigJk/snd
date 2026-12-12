@@ -27,7 +27,7 @@
 		"@types/toastify-js": "^1.12.4",
 		"browserslist": "^4.29.6",
 		"caniuse-lite": "^1.0.30001833",
-		"emmet-monaco-es": "^5.7.0",
+		"emmet-monaco-es": "5.7.0",
 		"eslint": "^10.17.0",
 		"eslint-plugin-unused-imports": "^4.4.1",
 		"fuse.js": "^7.5.0",
@@ -58,6 +58,7 @@
 		"xoid": "^1.0.1"
 	},
 	"patchedDependencies": {
-		"nunjucks@3.2.4": "patches/nunjucks@3.2.4.patch"
+		"nunjucks@3.2.4": "patches/nunjucks@3.2.4.patch",
+		"emmet-monaco-es@5.7.0": "patches/emmet-monaco-es@5.7.0.patch"
 	}
 }

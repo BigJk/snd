@@ -1,0 +1,48 @@
+diff --git a/dist/emmet-monaco.common.js b/dist/emmet-monaco.common.js
+index 2d614efc16076107463c0c33e49497e515bab73e..4ef84ccc0ddffd0428970d2e21a9c1e8b4ce157c 100644
+--- a/dist/emmet-monaco.common.js
++++ b/dist/emmet-monaco.common.js
+@@ -6073,7 +6073,18 @@ function isValidLocationMonarch(model, position, syntax, language) {
+     const { _stateStore, _support } = getTokenizationEnv(model);
+     // monaco-editor < 0.37.0 uses `getBeginState` while monaco-editor >= 0.37.0 uses `getStartState`
+     // note: lineNumber difference between two api
+-    const state = ((_a = _stateStore.getBeginState) === null || _a === void 0 ? void 0 : _a.call(_stateStore, lineNumber - 1).clone()) || _stateStore.getStartState(lineNumber).clone();
++    // Patched (S&D): the start state is null for lines Monaco hasn't tokenized yet, e.g. right after
++    // the content was replaced. Force tokenization up to this line, and skip emmet if it's still missing.
++    const getState = (store) => { var _b; return ((_b = store.getBeginState) === null || _b === void 0 ? void 0 : _b.call(store, lineNumber - 1)) || store.getStartState(lineNumber); };
++    let state = getState(_stateStore);
++    if (!state && model.tokenization && typeof model.tokenization.forceTokenization === 'function') {
++        model.tokenization.forceTokenization(lineNumber);
++        state = getState(getTokenizationEnv(model)._stateStore);
++    }
++    if (!state) {
++        return false;
++    }
++    state = state.clone();
+     const tokenizationResult = _support.tokenize(model.getLineContent(lineNumber), true, state, 0);
+     const tokens = tokenizationResult.tokens;
+     let valid = false;
+diff --git a/dist/emmet-monaco.esm.js b/dist/emmet-monaco.esm.js
+index f99da5015c1349146a9ba8fb2241fb4ff52fec31..66f334692b6e4a8fcf2bc547aad7ff95546320fe 100644
+--- a/dist/emmet-monaco.esm.js
++++ b/dist/emmet-monaco.esm.js
+@@ -6071,7 +6071,18 @@ function isValidLocationMonarch(model, position, syntax, language) {
+     const { _stateStore, _support } = getTokenizationEnv(model);
+     // monaco-editor < 0.37.0 uses `getBeginState` while monaco-editor >= 0.37.0 uses `getStartState`
+     // note: lineNumber difference between two api
+-    const state = ((_a = _stateStore.getBeginState) === null || _a === void 0 ? void 0 : _a.call(_stateStore, lineNumber - 1).clone()) || _stateStore.getStartState(lineNumber).clone();
++    // Patched (S&D): the start state is null for lines Monaco hasn't tokenized yet, e.g. right after
++    // the content was replaced. Force tokenization up to this line, and skip emmet if it's still missing.
++    const getState = (store) => { var _b; return ((_b = store.getBeginState) === null || _b === void 0 ? void 0 : _b.call(store, lineNumber - 1)) || store.getStartState(lineNumber); };
++    let state = getState(_stateStore);
++    if (!state && model.tokenization && typeof model.tokenization.forceTokenization === 'function') {
++        model.tokenization.forceTokenization(lineNumber);
++        state = getState(getTokenizationEnv(model)._stateStore);
++    }
++    if (!state) {
++        return false;
++    }
++    state = state.clone();
+     const tokenizationResult = _support.tokenize(model.getLineContent(lineNumber), true, state, 0);
+     const tokens = tokenizationResult.tokens;
+     let valid = false;

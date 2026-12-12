@@ -2,9 +2,12 @@ package main
 
 import (
 	"fmt"
+	"maps"
+	"slices"
+	"strings"
+
 	"github.com/BigJk/snd/internal/rpc/bind"
 	"github.com/iancoleman/strcase"
-	"strings"
 )
 
 const pythonAPIHeader = `import requests
@@ -110,12 +113,12 @@ func pythonDefineFunction(function bind.Function) string {
 
 func pythonSDK() string {
 	functions := bind.Functions()
-	functionsStr := make([]string, len(functions))
-	i := 0
-	for _, function := range functions {
-		functionsStr[i] = pythonDefineFunction(function)
-		i++
+
+	// Sort by endpoint name so the generated file is stable between runs.
+	functionsStr := make([]string, 0, len(functions))
+	for _, name := range slices.Sorted(maps.Keys(functions)) {
+		functionsStr = append(functionsStr, pythonDefineFunction(functions[name]))
 	}
 
-	return fmt.Sprintf("%s\n%s", pythonAPIHeader, strings.Join(functionsStr, "\n\n"))
+	return fmt.Sprintf("%s\n%s\n", pythonAPIHeader, strings.Join(functionsStr, "\n\n"))
 }

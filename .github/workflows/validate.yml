@@ -23,6 +23,9 @@ jobs:
     - name: Lint Frontend
       working-directory: frontend
       run: bun run lint && bun run format-check
+    - name: Typecheck Frontend
+      working-directory: frontend
+      run: bun run typecheck
     - name: Build Frontend
       working-directory: frontend
       run: bun run build

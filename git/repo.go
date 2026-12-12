@@ -9,6 +9,7 @@ import (
 	"github.com/go-git/go-billy/v5/memfs"
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v5/plumbing/transport"
 	"github.com/go-git/go-git/v5/storage/memory"
 )
 
@@ -22,6 +23,8 @@ type Repo struct {
 	URL      string         `json:"url"`
 	Readme   string         `json:"readme"`
 	Versions map[string]Tag `json:"versions"`
+	// Auth is used for private repositories and nil for public ones.
+	Auth transport.AuthMethod `json:"-"`
 }
 
 func (r Repo) Fetch(tag Tag) ([]Package, error) {
@@ -30,6 +33,7 @@ func (r Repo) Fetch(tag Tag) ([]Package, error) {
 
 	repo, err := git.Clone(store, fs, &git.CloneOptions{
 		URL:               r.URL,
+		Auth:              r.Auth,
 		RecurseSubmodules: git.NoRecurseSubmodules,
 	})
 	if err != nil {
@@ -96,10 +100,12 @@ func (r Repo) Fetch(tag Tag) ([]Package, error) {
 	return packages, nil
 }
 
-func GetRepo(url string) (Repo, error) {
+// GetRepo loads the readme and versions of a repository. auth is nil for public repositories.
+func GetRepo(url string, auth transport.AuthMethod) (Repo, error) {
 	fs := memfs.New()
 	repo, err := git.Clone(memory.NewStorage(), fs, &git.CloneOptions{
-		URL: url,
+		URL:  url,
+		Auth: auth,
 	})
 	if err != nil {
 		return Repo{}, err

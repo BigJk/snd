@@ -229,10 +229,10 @@ func (s *Server) Start(bindAddr string) error {
 	rpc.RegisterPrint(api, extern, s.db, s.printers, s.filePicker)
 	rpc.RegisterPrintCommand(api, s.db, s.printers)
 	rpc.RegisterSync(api, s.m, s.db)
-	rpc.RegisterGit(api, s.db)
 	if s.secretStore == nil {
 		s.secretStore = secrets.Default()
 	}
+	rpc.RegisterGit(api, s.db, s.secretStore)
 	rpc.RegisterRepositories(api, s.db, s.secretStore)
 	rpc.RegisterCloud(api, s.db)
 	rpc.RegisterAI(api, s.db)

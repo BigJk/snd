@@ -2,6 +2,7 @@ import m from 'mithril';
 
 import { PackageRepositories, PackageRepository, RepositoryAuth, RepositoryView } from 'js/types/package-repository';
 import * as API from 'js/core/api';
+import { encodeRouteParam } from 'js/core/route-param';
 import store, { settings } from 'js/core/store';
 
 import Button from 'js/ui/shoelace/button';
@@ -27,23 +28,27 @@ const credentialText: Record<RepositoryView['credential'], string> = {
 
 type EditProps = {
 	repository: RepositoryView | null;
+	// Type of a new repository, an existing one keeps its type.
+	type?: PackageRepository['type'];
 	credentialStore: PackageRepositories['credentialStore'];
 	onSaved: () => void;
 };
 
 /**
- * Modal to add or edit an HTTP package repository. The credential can only be replaced or removed,
- * the stored one is never shown.
+ * Modal to add or edit an HTTP or git package repository. The credential can only be replaced or
+ * removed, the stored one is never shown.
  */
 const editModal = (props: EditProps) => (): m.Component => {
 	const repo: PackageRepository = props.repository
 		? {
 				id: props.repository.id,
 				name: props.repository.name,
+				type: props.repository.type,
 				url: props.repository.url,
 				auth: props.repository.auth ? { ...props.repository.auth } : undefined,
 			}
-		: { id: '', name: '', url: '' };
+		: { id: '', name: '', type: props.type, url: '' };
+	const git = repo.type === 'git';
 	let credential = '';
 	let saving = false;
 
@@ -87,71 +92,88 @@ const editModal = (props: EditProps) => (): m.Component => {
 
 	return {
 		view: () =>
-			m(Modal, { title: props.repository ? 'Edit Repository' : 'Add HTTP Repository', icon: 'cloud-download', onClose: popPortal, loading: saving }, [
-				m(
-					HorizontalProperty,
-					{ label: 'Name', description: 'Shown in the workshop.', bottomBorder: true, centered: true },
-					m(Input, { value: repo.name, placeholder: 'My Repository', onChange: (value) => (repo.name = value) }),
-				),
-				m(
-					HorizontalProperty,
-					{ label: 'Index URL', description: 'URL of the repository index (https).', bottomBorder: true, centered: true },
-					m(Input, { value: repo.url, placeholder: 'https://example.com/snd/index.json', onChange: (value) => (repo.url = value) }),
-				),
-				m(
-					HorizontalProperty,
-					{
-						label: 'Authentication',
-						description: 'How the credential is sent. It is only sent to the origin of the index URL.',
-						bottomBorder: true,
-						centered: true,
-					},
-					m(Select, {
-						keys: ['bearer', 'header', 'basic'],
-						names: ['Bearer token', 'Custom header', 'User name and password'],
-						selected: repo.auth?.scheme ?? null,
-						placeholder: 'None (public)',
-						clearable: true,
-						onInput: (e) => setScheme(e.value),
-					}),
-				),
-				repo.auth?.scheme === 'header'
-					? m(
-							HorizontalProperty,
-							{ label: 'Header Name', description: 'For example Private-Token or Deploy-Token.', bottomBorder: true, centered: true },
-							m(Input, { value: repo.auth.header ?? '', placeholder: 'Private-Token', onChange: (value) => (repo.auth!.header = value) }),
-						)
-					: null,
-				repo.auth?.scheme === 'basic'
-					? m(
-							HorizontalProperty,
-							{ label: 'User Name', description: 'User name for basic authentication.', bottomBorder: true, centered: true },
-							m(Input, { value: repo.auth.username ?? '', onChange: (value) => (repo.auth!.username = value) }),
-						)
-					: null,
-				repo.auth
-					? m(
-							HorizontalProperty,
-							{
-								label: repo.auth.scheme === 'basic' ? 'Password' : 'Token',
-								description: credentialDescription(),
-								bottomBorder: true,
-								centered: true,
-							},
-							m(Input, {
-								type: 'password',
-								value: credential,
-								disabled: !props.credentialStore.available,
-								placeholder: props.repository?.credential === 'stored' ? '••••••••' : '',
-								onChange: (value) => (credential = value),
-							}),
-						)
-					: null,
-				m(Flex, { justify: 'between', className: '.mt3' }, [
-					m(Button, { intend: 'success', onClick: save }, 'Save'),
-					props.repository?.credential === 'stored' ? m(Button, { intend: 'error', onClick: removeCredential }, 'Remove Credential') : null,
-				]),
-			]),
+			m(
+				Modal,
+				{
+					title: props.repository ? 'Edit Repository' : git ? 'Add Git Repository' : 'Add HTTP Repository',
+					icon: 'cloud-download',
+					onClose: popPortal,
+					loading: saving,
+				},
+				[
+					m(
+						HorizontalProperty,
+						{ label: 'Name', description: 'Shown in the workshop.', bottomBorder: true, centered: true },
+						m(Input, { value: repo.name, placeholder: 'My Repository', onChange: (value) => (repo.name = value) }),
+					),
+					git
+						? m(
+								HorizontalProperty,
+								{ label: 'Repository URL', description: 'Clone URL of the git repository (https).', bottomBorder: true, centered: true },
+								m(Input, { value: repo.url, placeholder: 'https://example.com/group/repository.git', onChange: (value) => (repo.url = value) }),
+							)
+						: m(
+								HorizontalProperty,
+								{ label: 'Index URL', description: 'URL of the repository index (https).', bottomBorder: true, centered: true },
+								m(Input, { value: repo.url, placeholder: 'https://example.com/snd/index.json', onChange: (value) => (repo.url = value) }),
+							),
+					m(
+						HorizontalProperty,
+						{
+							label: 'Authentication',
+							description: git
+								? 'For GitHub, GitLab or Gitea use your user name and an access token as password. It is only sent to the origin of the repository URL.'
+								: 'How the credential is sent. It is only sent to the origin of the index URL.',
+							bottomBorder: true,
+							centered: true,
+						},
+						m(Select, {
+							keys: git ? ['basic', 'bearer'] : ['bearer', 'header', 'basic'],
+							names: git ? ['User name and password', 'Bearer token'] : ['Bearer token', 'Custom header', 'User name and password'],
+							selected: repo.auth?.scheme ?? null,
+							placeholder: 'None (public)',
+							clearable: true,
+							onInput: (e) => setScheme(e.value),
+						}),
+					),
+					repo.auth?.scheme === 'header'
+						? m(
+								HorizontalProperty,
+								{ label: 'Header Name', description: 'For example Private-Token or Deploy-Token.', bottomBorder: true, centered: true },
+								m(Input, { value: repo.auth.header ?? '', placeholder: 'Private-Token', onChange: (value) => (repo.auth!.header = value) }),
+							)
+						: null,
+					repo.auth?.scheme === 'basic'
+						? m(
+								HorizontalProperty,
+								{ label: 'User Name', description: 'User name for basic authentication.', bottomBorder: true, centered: true },
+								m(Input, { value: repo.auth.username ?? '', onChange: (value) => (repo.auth!.username = value) }),
+							)
+						: null,
+					repo.auth
+						? m(
+								HorizontalProperty,
+								{
+									label: repo.auth.scheme === 'basic' ? 'Password' : 'Token',
+									description: credentialDescription(),
+									bottomBorder: true,
+									centered: true,
+								},
+								m(Input, {
+									type: 'password',
+									value: credential,
+									disabled: !props.credentialStore.available,
+									placeholder: props.repository?.credential === 'stored' ? '••••••••' : '',
+									onChange: (value) => (credential = value),
+								}),
+							)
+						: null,
+					m(Flex, { justify: 'between', className: '.mt3' }, [
+						m(Button, { intend: 'success', onClick: save }, 'Save'),
+						props.repository?.credential === 'stored' ? m(Button, { intend: 'error', onClick: removeCredential }, 'Remove Credential') : null,
+					]),
+				],
+			),
 	};
 };
 
@@ -206,10 +228,14 @@ export default (): m.Component<PackageSourcesProps> => {
 			},
 		});
 
-	const openEdit = (repository: RepositoryView | null, attrs: PackageSourcesProps) => {
+	const openEdit = (repository: RepositoryView | null, attrs: PackageSourcesProps, type?: PackageRepository['type']) => {
 		if (!state) return;
-		pushPortal(editModal({ repository, credentialStore: state.credentialStore, onSaved: () => load(attrs) }));
+		pushPortal(editModal({ repository, type, credentialStore: state.credentialStore, onSaved: () => load(attrs) }));
 	};
+
+	// Git repositories open in the workshop view for git repositories, HTTP repositories in their own view.
+	const browse = (repository: RepositoryView) =>
+		m.route.set(repository.type === 'git' ? `/workshop-git/${encodeRouteParam(repository.url)}` : `/workshop-repository/${repository.id}`);
 
 	const remove = (repository: RepositoryView, attrs: PackageSourcesProps) =>
 		dialogWarning(`Remove '${repository.name}' and its stored credential? Installed packages are kept.`).then(() =>
@@ -226,7 +252,7 @@ export default (): m.Component<PackageSourcesProps> => {
 			return m('div', [
 				m(PropertyHeader, {
 					title: 'Package Sources',
-					description: 'Public lists of git repositories and HTTP repositories that packages can be installed from.',
+					description: 'Public lists of git repositories, and HTTP and git repositories that packages can be installed from.',
 					icon: 'cloud-download',
 				}),
 				m('div.ph3.bg-white.ba.br2.b--black-10', [
@@ -256,12 +282,12 @@ export default (): m.Component<PackageSourcesProps> => {
 							HorizontalProperty,
 							{
 								label: repository.name,
-								description: `HTTP repository · ${repository.url} · ${credentialText[repository.credential]}`,
+								description: `${repository.type === 'git' ? 'Git' : 'HTTP'} repository · ${repository.url} · ${credentialText[repository.credential]}`,
 								bottomBorder: true,
 								centered: true,
 							},
 							m(Flex, { justify: 'end', gap: 2 }, [
-								m(IconButton, { intend: 'primary', icon: 'link', onClick: () => m.route.set(`/workshop-repository/${repository.id}`) }, 'Browse'),
+								m(IconButton, { intend: 'primary', icon: 'link', onClick: () => browse(repository) }, 'Browse'),
 								m(IconButton, { icon: 'create', onClick: () => openEdit(repository, attrs) }),
 								m(IconButton, { intend: 'error', icon: 'trash', onClick: () => remove(repository, attrs) }),
 							]),
@@ -269,6 +295,7 @@ export default (): m.Component<PackageSourcesProps> => {
 					),
 					m(Flex, { gap: 2, className: '.pv2' }, [
 						m(IconButton, { icon: 'add', size: 'sm', onClick: () => openEdit(null, attrs), disabled: !state }, 'HTTP Repository'),
+						m(IconButton, { icon: 'add', size: 'sm', onClick: () => openEdit(null, attrs, 'git'), disabled: !state }, 'Git Repository'),
 						m(IconButton, { icon: 'add', size: 'sm', onClick: () => addList(attrs) }, 'Public List'),
 					]),
 				]),

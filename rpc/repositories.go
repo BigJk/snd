@@ -10,9 +10,11 @@ import (
 	"sync"
 
 	"github.com/BigJk/snd/database"
+	"github.com/BigJk/snd/git"
 	"github.com/BigJk/snd/repository"
 	"github.com/BigJk/snd/rpc/bind"
 	"github.com/BigJk/snd/secrets"
+	"github.com/go-git/go-git/v5/plumbing/transport"
 	"github.com/labstack/echo/v4"
 )
 
@@ -58,24 +60,47 @@ func newRepositoryID() string {
 	return string(b)
 }
 
-// RegisterRepositories registers the RPCs for HTTP package repositories. Their credentials are kept in
+func loadRepositories(db database.Database) ([]storedRepository, error) {
+	val, err := db.GetKey(repositoriesKey)
+	if err != nil || val == "" {
+		// A missing key is an error in some databases, so there is no way to tell it apart.
+		return []storedRepository{}, nil
+	}
+	var repos []storedRepository
+	if err := json.Unmarshal([]byte(val), &repos); err != nil {
+		return nil, fmt.Errorf("could not read the package repositories: %w", err)
+	}
+	return repos, nil
+}
+
+// gitAuth returns the authentication for a git URL. It is nil unless the URL belongs to a private git
+// repository in the package sources, so the credential is only used for the exact URL it was saved for.
+func gitAuth(db database.Database, store secrets.Store, url string) (transport.AuthMethod, error) {
+	repos, err := loadRepositories(db)
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(repos, func(r storedRepository) bool { return r.IsGit() && r.URL == url && r.Auth != nil })
+	if i < 0 {
+		return nil, nil
+	}
+	r := repos[i].Repository
+	secret, err := store.Get(r.CredentialRef())
+	if errors.Is(err, secrets.ErrNotFound) {
+		return nil, fmt.Errorf("no credential is stored for %q, enter it in the repository settings", r.Name)
+	} else if err != nil {
+		return nil, err
+	}
+	return &git.OriginAuth{Origin: r.Origin(), Scheme: r.Auth.Scheme, Username: r.Auth.Username, Secret: secret}, nil
+}
+
+// RegisterRepositories registers the RPCs for package repositories. Their credentials are kept in
 // store.
 func RegisterRepositories(route *echo.Group, db database.Database, store secrets.Store) {
 	// mu guards the stored repositories, installMu makes installs run one after another.
 	var mu, installMu sync.Mutex
 
-	load := func() ([]storedRepository, error) {
-		val, err := db.GetKey(repositoriesKey)
-		if err != nil || val == "" {
-			// A missing key is an error in some databases, so there is no way to tell it apart.
-			return []storedRepository{}, nil
-		}
-		var repos []storedRepository
-		if err := json.Unmarshal([]byte(val), &repos); err != nil {
-			return nil, fmt.Errorf("could not read the package repositories: %w", err)
-		}
-		return repos, nil
-	}
+	load := func() ([]storedRepository, error) { return loadRepositories(db) }
 
 	save := func(repos []storedRepository) error {
 		data, err := json.Marshal(repos)
@@ -110,6 +135,9 @@ func RegisterRepositories(route *echo.Group, db database.Database, store secrets
 	}
 
 	client := func(r repository.Repository) (*repository.Client, error) {
+		if r.IsGit() {
+			return nil, errors.New("git repositories are opened in the workshop")
+		}
 		var secret string
 		if r.Auth != nil {
 			var err error
@@ -176,6 +204,8 @@ func RegisterRepositories(route *echo.Group, db database.Database, store secrets
 		if ref := old.CredentialRef(); ref != "" && ref != r.CredentialRef() {
 			_ = store.Delete(ref)
 		}
+		// Git repositories are loaded through cached RPCs, which must not keep serving private content.
+		rpcCache.Flush()
 		return view(r), nil
 	})
 
@@ -191,6 +221,7 @@ func RegisterRepositories(route *echo.Group, db database.Database, store secrets
 		if err != nil {
 			return err
 		}
+		rpcCache.Flush()
 		if ref := repos[i].CredentialRef(); ref != "" {
 			return store.Delete(ref)
 		}
@@ -215,6 +246,7 @@ func RegisterRepositories(route *echo.Group, db database.Database, store secrets
 				return err
 			}
 		}
+		rpcCache.Flush()
 		return save(slices.Delete(repos, i, i+1))
 	})
 

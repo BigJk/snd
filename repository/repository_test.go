@@ -125,6 +125,8 @@ func TestValidate(t *testing.T) {
 		{ID: "abcdef", Name: "Local", URL: "http://127.0.0.1:8080/index.json"},
 		{ID: "abcdef", Name: "Token", URL: "https://example.com/i.json", Auth: &Auth{Scheme: "header", Header: "Private-Token"}},
 		{ID: "abcdef", Name: "Basic", URL: "https://example.com/i.json", Auth: &Auth{Scheme: "basic", Username: "user"}},
+		{ID: "abcdef", Name: "Git", Type: "git", URL: "https://example.com/group/repo.git", Auth: &Auth{Scheme: "basic", Username: "user"}},
+		{ID: "abcdef", Name: "Git token", Type: "git", URL: "https://example.com/group/repo.git", Auth: &Auth{Scheme: "bearer"}},
 	}
 	for _, r := range valid {
 		if err := r.Validate(); err != nil {
@@ -142,6 +144,9 @@ func TestValidate(t *testing.T) {
 		{ID: "abcdef", Name: "Header injection", URL: "https://example.com/i.json", Auth: &Auth{Scheme: "header", Header: "X: y"}},
 		{ID: "abcdef", Name: "No user", URL: "https://example.com/i.json", Auth: &Auth{Scheme: "basic"}},
 		{ID: "abcdef", Name: "Unknown", URL: "https://example.com/i.json", Auth: &Auth{Scheme: "digest"}},
+		{ID: "abcdef", Name: "Unknown type", Type: "svn", URL: "https://example.com/repo"},
+		{ID: "abcdef", Name: "Git header", Type: "git", URL: "https://example.com/repo.git", Auth: &Auth{Scheme: "header", Header: "Private-Token"}},
+		{ID: "abcdef", Name: "Git plain http", Type: "git", URL: "http://example.com/repo.git"},
 	}
 	for _, r := range invalid {
 		if err := r.Validate(); err == nil {
@@ -163,6 +168,7 @@ func TestCredentialRefFollowsURLAndScheme(t *testing.T) {
 		"port":   {ID: "abcdef", URL: "https://example.com:8443/a/index.json", Auth: &Auth{Scheme: "bearer"}},
 		"scheme": {ID: "abcdef", URL: "https://example.com/a/index.json", Auth: &Auth{Scheme: "header", Header: "X-Token"}},
 		"id":     {ID: "ghijkl", URL: "https://example.com/a/index.json", Auth: &Auth{Scheme: "bearer"}},
+		"type":   {ID: "abcdef", Type: "git", URL: "https://example.com/a/index.json", Auth: &Auth{Scheme: "bearer"}},
 	} {
 		if changed.CredentialRef() == base.CredentialRef() {
 			t.Errorf("changing the %s must invalidate the credential", name)

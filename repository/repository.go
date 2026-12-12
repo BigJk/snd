@@ -19,13 +19,22 @@ import (
 	"strings"
 )
 
-// Repository is the configuration of an HTTP package repository.
+// Repository is the configuration of a package repository.
 type Repository struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
-	// URL of the index, or of a pointer document that names the current index (see Index).
+	// Type is empty for an HTTP package repository or "git" for a git repository in the format of the
+	// workshop, which is cloned over https.
+	Type string `json:"type,omitempty"`
+	// URL of the index, or of a pointer document that names the current index (see Index). For git
+	// repositories, the clone URL.
 	URL  string `json:"url"`
 	Auth *Auth  `json:"auth,omitempty"`
+}
+
+// IsGit reports whether r is a git repository.
+func (r Repository) IsGit() bool {
+	return r.Type == "git"
 }
 
 // Auth describes how the credential of a repository is sent. The credential itself is stored
@@ -67,6 +76,9 @@ func (r *Repository) Validate() error {
 	if r.Name == "" {
 		return errors.New("the repository needs a name")
 	}
+	if r.Type != "" && r.Type != "git" {
+		return fmt.Errorf("unknown repository type %q", r.Type)
+	}
 	r.URL = strings.TrimSpace(r.URL)
 	u, err := url.Parse(r.URL)
 	if err != nil || u.Host == "" || u.Fragment != "" {
@@ -87,6 +99,10 @@ func (r *Repository) Validate() error {
 		r.Auth.Header, r.Auth.Username = "", ""
 	case "header":
 		r.Auth.Username = ""
+		if r.IsGit() {
+			// Redirects would keep a custom header, so git only supports the Authorization header.
+			return errors.New("git repositories support a bearer token or a user name and password")
+		}
 		if !headerNamePattern.MatchString(r.Auth.Header) || slices.Contains(forbiddenHeaders, strings.ToLower(r.Auth.Header)) {
 			return fmt.Errorf("invalid header name %q", r.Auth.Header)
 		}
@@ -123,7 +139,7 @@ func (r Repository) CredentialRef() string {
 	if r.Auth == nil {
 		return ""
 	}
-	data, _ := json.Marshal([]string{r.URL, r.Auth.Scheme, strings.ToLower(r.Auth.Header), r.Auth.Username})
+	data, _ := json.Marshal([]string{r.Type, r.URL, r.Auth.Scheme, strings.ToLower(r.Auth.Header), r.Auth.Username})
 	sum := sha256.Sum256(data)
 	return "repository/" + r.ID + "/" + hex.EncodeToString(sum[:8])
 }

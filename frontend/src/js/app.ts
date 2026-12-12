@@ -79,6 +79,7 @@ store.actions.loadAll().then(() => {
 		'/workshop': WorkshopAll,
 		'/workshop/:id': WorkshopSingle,
 		'/workshop/:id/:repo': WorkshopRepo,
+		'/workshop-git/:repo': WorkshopRepo,
 		'/workshop-repository/:id': WorkshopRepository,
 		'/extern-print/template/:id/:json/:config': ExternPrintTemplate,
 		'/extern-print/generator/:id/:config': ExternPrintGenerator,

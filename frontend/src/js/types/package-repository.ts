@@ -1,10 +1,14 @@
 /**
- * An HTTP package repository. The credential is never part of it: it is stored in the credential
- * store of the operating system and can only be replaced or removed, not read.
+ * An HTTP or git package repository. The credential is never part of it: it is stored in the
+ * credential store of the operating system and can only be replaced or removed, not read.
  */
 export type PackageRepository = {
 	id: string;
 	name: string;
+	/**
+	 * Empty for an HTTP repository (index URL), 'git' for a git repository (clone URL).
+	 */
+	type?: 'git';
 	url: string;
 	auth?: RepositoryAuth;
 };

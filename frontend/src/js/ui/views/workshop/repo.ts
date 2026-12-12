@@ -56,7 +56,8 @@ const markdown = new MarkdownIt({
 markdown.use(MarkdownItReplaceLink);
 
 type WorkshopRepoProps = {
-	id: string;
+	// Name of the public list, not set for a git repository from the package sources.
+	id?: string;
 	repo: string;
 };
 
@@ -316,7 +317,7 @@ export default (): m.Component<WorkshopRepoProps> => {
 					title: m(Breadcrumbs, {
 						items: [
 							{ link: '/workshop', label: 'Workshop' },
-							{ link: `/workshop/${attrs.id}`, label: decodeRouteParam(attrs.id) },
+							...(attrs.id ? [{ link: `/workshop/${attrs.id}`, label: decodeRouteParam(attrs.id) }] : []),
 							{ label: decodeRouteParam(attrs.repo) },
 						],
 					}),

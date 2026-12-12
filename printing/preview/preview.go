@@ -6,13 +6,15 @@ import (
 	"errors"
 	"image"
 	"image/png"
-
-	"github.com/asticode/go-astikit"
-	"github.com/asticode/go-astilectron"
 )
 
+// WindowOpener opens a desktop window showing the given URL.
+type WindowOpener interface {
+	OpenWindow(url string, width, height int) error
+}
+
 type Preview struct {
-	Asti *astilectron.Astilectron
+	Windows WindowOpener
 }
 
 func (r *Preview) Name() string {
@@ -30,7 +32,7 @@ func (r *Preview) AvailableEndpoints() (map[string]string, error) {
 }
 
 func (r *Preview) Print(printerEndpoint string, image image.Image, data []byte) error {
-	if r.Asti == nil {
+	if r.Windows == nil {
 		return errors.New("not initialized")
 	}
 
@@ -48,10 +50,5 @@ func (r *Preview) Print(printerEndpoint string, image image.Image, data []byte) 
 		height = 300
 	}
 
-	var w, _ = r.Asti.NewWindow("data:image/png;base64,"+base64.StdEncoding.EncodeToString(buf.Bytes()), &astilectron.WindowOptions{
-		Center: astikit.BoolPtr(true),
-		Height: astikit.IntPtr(image.Bounds().Max.Y + 50),
-		Width:  astikit.IntPtr(image.Bounds().Max.X + 50),
-	})
-	return w.Create()
+	return r.Windows.OpenWindow("data:image/png;base64,"+base64.StdEncoding.EncodeToString(buf.Bytes()), image.Bounds().Max.X+50, height+50)
 }

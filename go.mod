@@ -5,17 +5,12 @@ go 1.26.0
 // CGO Problem: https://github.com/go-git/go-git/issues/624
 replace github.com/pjbgf/sha1cd => github.com/pjbgf/sha1cd v0.2.3
 
-// Replace with fork to support newer electron versions
-replace github.com/asticode/go-astilectron => github.com/BigJk/go-astilectron v0.0.1
-
 require (
 	github.com/BigJk/nra v1.0.0-rc
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/alexbrainman/printer v0.0.0-20200912035444-f40f26f0bdeb
 	github.com/antchfx/xmlquery v1.5.2
 	github.com/asdine/storm v2.1.2+incompatible
-	github.com/asticode/go-astikit v0.59.0
-	github.com/asticode/go-astilectron v0.30.0
 	github.com/dgraph-io/badger/v3 v3.2103.5
 	github.com/fatih/color v1.19.0
 	github.com/fsnotify/fsnotify v1.10.1

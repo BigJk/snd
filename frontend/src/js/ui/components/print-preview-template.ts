@@ -24,11 +24,11 @@ export type PrintPreviewError = {
 
 export type PrintPreviewTemplateProps = {
 	className?: string;
-	template?: Template;
-	generator?: Generator;
+	template?: Template | null;
+	generator?: Generator | null;
 	useListTemplate?: boolean;
 	it?: any;
-	entry?: Entry;
+	entry?: Entry | null;
 	config?: any;
 	hideAiNotice?: boolean;
 	width?: number;

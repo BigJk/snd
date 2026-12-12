@@ -1,6 +1,6 @@
 import m from 'mithril';
 
-import { buildId } from 'js/types/basic-info';
+import BasicInfoType, { buildId } from 'js/types/basic-info';
 import * as API from 'js/core/api';
 import store from 'js/core/store';
 
@@ -12,21 +12,14 @@ import BasicInfo from 'js/ui/components/editor/basic-info';
 import { popPortal, pushPortal } from 'js/ui/portal';
 import { error } from 'js/ui/toast';
 
-type CreateSourceProps = {
-	name: string;
-	slug: string;
-	author: string;
-	description: string;
-	copyrightNotice: string;
-};
-
 const dataSourceCreateModal = (): m.Component => {
-	let state: CreateSourceProps = {
+	let state: BasicInfoType = {
 		name: '',
 		slug: '',
 		author: '',
 		description: '',
 		copyrightNotice: '',
+		version: '',
 	};
 
 	return {
@@ -46,7 +39,7 @@ const dataSourceCreateModal = (): m.Component => {
 									.then((res) => {
 										popPortal();
 										store.actions.loadSources().catch(error);
-										m.route.set(`/data-source/${buildId('source', { ...state, version: '' })}`);
+										m.route.set(`/data-source/${buildId('source', state)}`);
 									})
 									.catch(error);
 							},

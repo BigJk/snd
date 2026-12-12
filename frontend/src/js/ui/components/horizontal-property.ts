@@ -8,7 +8,7 @@ type HorizontalPropertyProps = {
 	className?: string;
 	rightClassName?: string;
 	label: string;
-	description: string;
+	description?: string;
 	bottomBorder?: boolean;
 	centered?: boolean;
 	fullSize?: boolean;

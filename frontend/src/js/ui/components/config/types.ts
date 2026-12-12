@@ -1,4 +1,5 @@
 import Checkbox from './checkbox';
+import type { Config } from './config';
 import DataSources from './data-source';
 import FilePath from './file-path';
 import FolderPath from './folder-path';
@@ -9,7 +10,7 @@ import Options from './options';
 import Seed from './seed';
 import Text from './text';
 
-export default {
+const types: Record<string, Config> = {
 	Checkbox,
 	Text,
 	Number,
@@ -21,3 +22,5 @@ export default {
 	FolderPath,
 	Image,
 };
+
+export default types;

@@ -35,7 +35,7 @@ const markdown = new MarkdownIt({
 	replaceLink: function () {
 		return location.hash;
 	},
-	highlight: function (str, lang) {
+	highlight: function (str: string, lang: string): string {
 		if (lang && hljs.getLanguage(lang)) {
 			try {
 				return (
@@ -261,7 +261,6 @@ export default (): m.Component<WorkshopRepoProps> => {
 					'div.flex-grow-1',
 					m(Input, {
 						placeholder: 'Search...',
-						icon: 'search',
 						className: '.w-100',
 						value: state.search,
 						onChange: (search) => (state.search = search),

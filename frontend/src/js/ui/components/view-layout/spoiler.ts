@@ -4,7 +4,7 @@ import Icon from 'js/ui/components/atomic/icon';
 import Flex from 'js/ui/components/layout/flex';
 
 type SpoilerProps = {
-	title: m.Component;
+	title: m.Children;
 	className?: string;
 	initialOpen?: boolean;
 	key?: string;

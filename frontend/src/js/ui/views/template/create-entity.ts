@@ -126,10 +126,11 @@ export default (): m.Component<CreateTemplateEntityProps> => {
 							'div.pa3',
 							(() => {
 								if (node.elemType !== 'object') {
+									const elemType = node.elemType ?? 'string';
 									return renderObject(obj, [...path, i.toString()], {
 										...node,
-										type: node.elemType,
-										inputType: getInputTypeByElemType(node.elemType),
+										type: elemType,
+										inputType: getInputTypeByElemType(elemType),
 										readableName: undefined,
 										key: '',
 									});
@@ -236,7 +237,6 @@ export default (): m.Component<CreateTemplateEntityProps> => {
 					content: {
 						Entry: () =>
 							m(SideMenuPager, {
-								value: state.selected,
 								onChange: (value: string) => (state.selected = value),
 								items: [
 									{

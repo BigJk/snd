@@ -31,7 +31,7 @@
 		"emmet-monaco-es": "^5.7.0",
 		"eslint": "^10.17.0",
 		"eslint-plugin-unused-imports": "^4.4.1",
-		"fuse.js": "^6.6.2",
+		"fuse.js": "^7.5.0",
 		"globals": "^17.15.0",
 		"goober": "^2.2.0",
 		"highlight.js": "^11.12.0",

@@ -1,7 +1,7 @@
 import m from 'mithril';
 import { capitalize, debounce } from 'lodash-es';
 
-import Fuse from 'fuse.js';
+import type { FuseResult } from 'fuse.js';
 
 import guid from 'js/core/guid';
 import store, { FuseSearch } from 'js/core/store';
@@ -13,8 +13,6 @@ import Flex from 'js/ui/components/layout/flex';
 import { clearPortal } from 'js/ui/portal';
 
 const ItemHeight = 60;
-
-import FuseResult = Fuse.FuseResult;
 
 type SpotlightState = {
 	id: string;

@@ -284,7 +284,7 @@ const createEditGridButton = (props: CreateEditGridButtonProps) => (): m.Compone
 								centered: true,
 							},
 							m(Checkbox, {
-								checked: state.element.aiEnabled,
+								checked: !!state.element.aiEnabled,
 								onChange: (val: boolean) => {
 									if (!isGridGeneratorElement(state.element)) {
 										return;
@@ -353,7 +353,7 @@ const createEditGridButton = (props: CreateEditGridButtonProps) => (): m.Compone
 			m(
 				Modal,
 				{
-					width: !state.type ? '500px' : '800px',
+					width: !state.type ? 500 : 800,
 					title: props.element ? 'Edit Button' : 'Create Button',
 					onClose: () => popPortal(),
 					className: !state.type ? '' : '.pt0',

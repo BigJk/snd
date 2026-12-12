@@ -68,6 +68,28 @@ func getSndDataDir() string {
 
 var sndDataDir = getSndDataDir()
 
+const (
+	localBindAddr   = "127.0.0.1:7123"
+	networkBindAddr = ":7123"
+)
+
+// getBindAddr returns the address the server should listen on.
+// SND_BIND overrides everything (e.g. for Docker or headless use). Otherwise
+// the server only listens on loopback unless network access is enabled in the settings.
+func getBindAddr(db database.Database) string {
+	if override := os.Getenv("SND_BIND"); override != "" {
+		fmt.Println("INFO: overriding bind address with", override)
+		return override
+	}
+
+	if settings, err := db.GetSettings(); err == nil && settings.AllowNetworkAccess {
+		fmt.Println("WARNING: network access is enabled, the server is reachable from other devices")
+		return networkBindAddr
+	}
+
+	return localBindAddr
+}
+
 func openDatabase() database.Database {
 	userdata := filepath.Join(sndDataDir, "userdata")
 
@@ -130,7 +152,7 @@ func startServer(db database.Database, debug bool) {
 		panic(err)
 	}
 
-	_ = s.Start(":7123")
+	_ = s.Start(getBindAddr(db))
 }
 
 // fixWorkingDir will change the working directory to the directory of the executable if snd files are not present.

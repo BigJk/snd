@@ -18,6 +18,7 @@ type Settings struct {
 	} `json:"commands"`
 	SpellcheckerLanguages []string `json:"spellcheckerLanguages"`
 	PackageRepos          []string `json:"packageRepos"`
+	AllowNetworkAccess    bool     `json:"allowNetworkAccess"`
 	SyncKey               string   `json:"syncKey"`
 	SyncEnabled           bool     `json:"syncEnabled"`
 	AIEnabled             bool     `json:"aiEnabled"`

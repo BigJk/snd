@@ -98,6 +98,9 @@ The headless version of Sales & Dungeons (using LibUSB) is also available via a 
    3. replace `uucp` with a group (or gid) allowed to read the device file (use `$(stat -c "%g" /dev/bus/usb)` to get the right group)
 3. Open `http://127.0.0.1:7123` in your favorite browser
 
+> [!NOTE]
+> By default Sales & Dungeons only accepts connections from the same machine. The docker image sets `SND_BIND=:7123` so the published port works. When running the binary headless on another machine, start it with `SND_BIND=:7123` (or another address) or enable **Settings → General → Allow Network Access**. Only do this on trusted networks, as the API is not authenticated.
+
 <details><summary>Docker Compose Example</summary>
 
 ```

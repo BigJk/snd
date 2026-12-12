@@ -17,6 +17,7 @@ type Settings = {
 	commands: Commands;
 	spellcheckerLanguages: string[];
 	packageRepos: string[];
+	allowNetworkAccess: boolean;
 	syncKey: string;
 	syncEnabled: boolean;
 	aiEnabled: boolean;
@@ -51,6 +52,7 @@ export function createEmptySettings(): Settings {
 		},
 		spellcheckerLanguages: [],
 		packageRepos: [],
+		allowNetworkAccess: false,
 		syncKey: '',
 		syncEnabled: false,
 		aiEnabled: false,

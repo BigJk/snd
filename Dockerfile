@@ -39,5 +39,7 @@ RUN apt-get -y update &&\
 COPY --from=build-stage /app /app
 RUN adduser --system --group --home /home/app app && chown app:app /app
 USER app
+# Listen on all interfaces so the published port is reachable from outside the container.
+ENV SND_BIND=:7123
 EXPOSE 7123
 CMD ["/app/snd"]

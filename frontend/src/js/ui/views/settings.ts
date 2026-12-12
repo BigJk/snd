@@ -140,6 +140,9 @@ export default (): m.Component => {
 		if (settingsCopy.syncEnabled && !settings.value.syncEnabled) {
 			neutral('Syncing is enabled. Please restart the application to apply the changes!');
 		}
+		if (settingsCopy.allowNetworkAccess !== settings.value.allowNetworkAccess) {
+			neutral('Network access changed. Please restart the application to apply the changes!');
+		}
 		settings.set(settingsCopy);
 	};
 
@@ -295,8 +298,13 @@ export default (): m.Component => {
 										description: 'Custom repositories besides the default that will be used for installing packages',
 										arrayType: 'string',
 									},
+									allowNetworkAccess: {
+										label: 'Allow Network Access',
+										description:
+											'Allow other devices on your network to access Sales & Dungeons (port 7123). Anyone on the network can then read and change your data, so only enable this on trusted networks. Requires a restart. Desktop only; ignored if the SND_BIND environment variable is set.',
+									},
 								},
-								show: ['spellcheckerLanguages', 'packageRepos'],
+								show: ['spellcheckerLanguages', 'packageRepos', 'allowNetworkAccess'],
 								onChange: onChangeSettings,
 							} as PropertyEditProps<Settings>),
 							//

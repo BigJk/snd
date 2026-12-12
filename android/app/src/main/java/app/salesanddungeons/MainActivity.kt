@@ -40,6 +40,7 @@ class MainActivity : Activity() {
                 renderBridge,
                 filePickerBridge,
             ).also {
+                it.setSecretBridge(AndroidSecretBridge(this))
                 it.start("127.0.0.1:7123", false)
             }
 

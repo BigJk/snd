@@ -15,6 +15,7 @@ import (
 	"github.com/BigJk/snd/printing/androidusb"
 	"github.com/BigJk/snd/printing/common"
 	"github.com/BigJk/snd/rendering"
+	"github.com/BigJk/snd/secrets"
 	"github.com/BigJk/snd/server"
 )
 
@@ -25,6 +26,7 @@ type Server struct {
 	bt     BluetoothBridge
 	render RendererBridge
 	picker FilePickerBridge
+	secret SecretBridge
 	server *server.Server
 }
 
@@ -47,6 +49,22 @@ type FilePickerBridge interface {
 	PickFile(fileEndingsJSON string) (string, error)
 	PickFolder() (string, error)
 	SaveFile(fileName string, mimeType string, data []byte) error
+}
+
+// SecretBridge stores credentials (package repository tokens) in the Android Keystore. GetSecret returns
+// an empty string if no secret is stored under ref.
+type SecretBridge interface {
+	GetSecret(ref string) (string, error)
+	SetSecret(ref string, secret string) error
+	DeleteSecret(ref string) error
+}
+
+// SetSecretBridge sets the credential store. It must be called before Start. Without it, repositories
+// that need a credential cannot be used on Android (there is no plaintext fallback).
+func (s *Server) SetSecretBridge(bridge SecretBridge) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.secret = bridge
 }
 
 func NewServer(dataDir string, bridge USBBridge) *Server {
@@ -128,6 +146,9 @@ func (s *Server) Start(bindAddr string, debug bool) error {
 		server.WithDebug(debug),
 		server.WithDefaultSettings(defaultSettings),
 		server.WithFilePicker(s.picker),
+	}
+	if s.secret != nil {
+		options = append(options, server.WithSecretStore(secrets.BridgeStore{Bridge: s.secret, Name: "Android Keystore"}))
 	}
 	for _, p := range s.printers() {
 		options = append(options, server.WithPrinter(p))

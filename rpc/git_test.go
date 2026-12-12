@@ -13,6 +13,9 @@ import (
 	"github.com/BigJk/snd"
 	"github.com/BigJk/snd/database/memory"
 	"github.com/BigJk/snd/git"
+	"github.com/BigJk/snd/git/gittest"
+	"github.com/BigJk/snd/repository"
+	"github.com/BigJk/snd/secrets"
 	gogit "github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing/object"
 	"github.com/labstack/echo/v4"
@@ -64,14 +67,14 @@ func TestImportPackageUpdateRemovesObsoleteEntries(t *testing.T) {
 		"v2": {entry("a", "Goblin Boss"), entry("b2", "Orc"), entry("d", "Recharge 5–6")},
 	}, []string{"v1", "v2"})
 
-	repo, err := git.GetRepo(url)
+	repo, err := git.GetRepo(url, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	db := memory.New()
 	e := echo.New()
-	RegisterGit(e.Group("/api"), db)
+	RegisterGit(e.Group("/api"), db, secrets.Memory{})
 
 	importVersion := func(version string, id string) (int, string) {
 		args, _ := json.Marshal([]any{url, repo.Versions[version], id})
@@ -90,5 +93,66 @@ func TestImportPackageUpdateRemovesObsoleteEntries(t *testing.T) {
 
 	if code, body := importVersion("v2", "ds:tester+unknown"); code == http.StatusOK || !strings.Contains(body, "not found") {
 		t.Fatalf("unknown package: %d %s", code, body)
+	}
+}
+
+// A private git repository in the package sources is cloned with its credential, which is only used for
+// its exact URL.
+func TestPrivateGitRepository(t *testing.T) {
+	dir := packageRepo(t, map[string][]snd.Entry{"v1": {entry("a", "Goblin")}}, []string{"v1"})
+	srv := gittest.NewServer(dir)
+	defer srv.Close()
+	srv.Authorized = func(r *http.Request) bool {
+		user, pass, ok := r.BasicAuth()
+		return ok && user == "user" && pass == "tok"
+	}
+
+	db := memory.New()
+	store := secrets.Memory{}
+	e := echo.New()
+	RegisterGit(e.Group("/api"), db, store)
+	RegisterRepositories(e.Group("/api"), db, store)
+	c := rpcClient{t: t, e: e}
+
+	if msg := c.call(nil, "getRepo", srv.URL); !strings.Contains(msg, "requires a credential") {
+		t.Fatalf("not configured: %q", msg)
+	}
+
+	header := repository.Repository{Name: "Group", Type: "git", URL: srv.URL, Auth: &repository.Auth{Scheme: "header", Header: "X-Token"}}
+	if msg := c.call(nil, "savePackageRepository", header, "tok"); msg == "" {
+		t.Fatal("a custom header was accepted for a git repository")
+	}
+
+	var saved RepositoryView
+	c.mustCall(&saved, "savePackageRepository", repository.Repository{Name: "Group", Type: "git", URL: srv.URL, Auth: &repository.Auth{Scheme: "basic", Username: "user"}}, "tok")
+	if saved.Credential != "stored" {
+		t.Fatalf("credential %q", saved.Credential)
+	}
+
+	var repo git.Repo
+	c.mustCall(&repo, "getRepo", srv.URL)
+	c.mustCall(nil, "importPackage", srv.URL, repo.Versions["v1"], sourceID)
+	expectEntries(t, db, sourceID, "a=Goblin")
+
+	// The HTTP repository RPCs don't handle git repositories.
+	if msg := c.call(nil, "getRepositoryPackages", saved.ID); msg == "" {
+		t.Fatal("getRepositoryPackages accepted a git repository")
+	}
+
+	// Another URL on the same server doesn't get the credential.
+	if msg := c.call(nil, "getRepo", srv.URL+"/other.git"); !strings.Contains(msg, "requires a credential") {
+		t.Fatalf("other URL: %q", msg)
+	}
+
+	// Without the credential (removed after a cached call), the repository can't be loaded any more.
+	c.mustCall(nil, "deletePackageRepositoryCredential", saved.ID)
+	if msg := c.call(nil, "getRepo", srv.URL); !strings.Contains(msg, "no credential is stored") {
+		t.Fatalf("after removing the credential: %q", msg)
+	}
+
+	srv.Authorized = func(r *http.Request) bool { return false }
+	c.mustCall(nil, "savePackageRepository", saved.Repository, "wrong")
+	if msg := c.call(nil, "getRepo", srv.URL); !strings.Contains(msg, "rejected the credential") || strings.Contains(msg, "wrong") {
+		t.Fatalf("rejected credential: %q", msg)
 	}
 }

@@ -32,6 +32,7 @@ import TemplateEdit from 'js/ui/views/template/edit';
 import TemplateSingle from 'js/ui/views/template/single';
 import WorkshopAll from 'js/ui/views/workshop/all';
 import WorkshopRepo from 'js/ui/views/workshop/repo';
+import WorkshopRepository from 'js/ui/views/workshop/repository';
 import WorkshopSingle from 'js/ui/views/workshop/single';
 
 import * as Portal from 'js/ui/portal';
@@ -78,6 +79,8 @@ store.actions.loadAll().then(() => {
 		'/workshop': WorkshopAll,
 		'/workshop/:id': WorkshopSingle,
 		'/workshop/:id/:repo': WorkshopRepo,
+		'/workshop-git/:repo': WorkshopRepo,
+		'/workshop-repository/:id': WorkshopRepository,
 		'/extern-print/template/:id/:json/:config': ExternPrintTemplate,
 		'/extern-print/generator/:id/:config': ExternPrintGenerator,
 	});

@@ -1,19 +1,35 @@
 package rpc
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/BigJk/snd/database"
 	"github.com/BigJk/snd/git"
 	"github.com/BigJk/snd/rpc/bind"
+	"github.com/BigJk/snd/secrets"
+	"github.com/go-git/go-git/v5/plumbing/transport"
 	"github.com/labstack/echo/v4"
 )
 
 // This is the official repository for snd packages.
 const officialRepo = "https://raw.githubusercontent.com/BigJk/snd-package-repo/v2/packages.json"
 
-func RegisterGit(route *echo.Group, db database.Database) {
+// gitError explains authentication errors. Private repositories need a credential in the package sources.
+func gitError(url string, auth transport.AuthMethod, err error) error {
+	if !errors.Is(err, transport.ErrAuthenticationRequired) && !errors.Is(err, transport.ErrAuthorizationFailed) {
+		return err
+	}
+	if auth == nil {
+		return fmt.Errorf("%s requires a credential, add it as a git repository in the package sources", url)
+	}
+	return fmt.Errorf("%s rejected the credential", url)
+}
+
+// RegisterGit registers the RPCs for git package repositories. Private repositories use the credential
+// of the matching git repository in the package sources, which is kept in store.
+func RegisterGit(route *echo.Group, db database.Database, store secrets.Store) {
 	bind.MustBind(route, "/getPublicPackages", func() ([]git.PublicList, error) {
 		set, err := db.GetSettings()
 		if err != nil {
@@ -32,20 +48,32 @@ func RegisterGit(route *echo.Group, db database.Database) {
 		return publics, nil
 	}, cacheRpcFunction(time.Minute*30))
 
-	bind.MustBind(route, "/getRepo", git.GetRepo, cacheRpcFunction(time.Minute*30))
+	bind.MustBind(route, "/getRepo", func(url string) (git.Repo, error) {
+		auth, err := gitAuth(db, store, url)
+		if err != nil {
+			return git.Repo{}, err
+		}
+		repo, err := git.GetRepo(url, auth)
+		return repo, gitError(url, auth, err)
+	}, cacheRpcFunction(time.Minute*30))
 
 	bind.MustBind(route, "/getPackages", func(url string, tag map[string]interface{}) ([]git.Package, error) {
 		commitTime, _ := time.Parse(time.RFC3339, tag["date"].(string))
 
+		auth, err := gitAuth(db, store, url)
+		if err != nil {
+			return nil, err
+		}
 		packages, err := git.Repo{
-			URL: url,
+			URL:  url,
+			Auth: auth,
 		}.Fetch(git.Tag{
 			Hash: tag["hash"].(string),
 			Name: tag["name"].(string),
 			Date: commitTime,
 		})
 		if err != nil {
-			return nil, err
+			return nil, gitError(url, auth, err)
 		}
 
 		for i := range packages {
@@ -58,15 +86,20 @@ func RegisterGit(route *echo.Group, db database.Database) {
 	bind.MustBind(route, "/importPackage", func(url string, tag map[string]interface{}, id string) error {
 		commitTime, _ := time.Parse(time.RFC3339, tag["date"].(string))
 
+		auth, err := gitAuth(db, store, url)
+		if err != nil {
+			return err
+		}
 		packages, err := git.Repo{
-			URL: url,
+			URL:  url,
+			Auth: auth,
 		}.Fetch(git.Tag{
 			Hash: tag["hash"].(string),
 			Name: tag["name"].(string),
 			Date: commitTime,
 		})
 		if err != nil {
-			return err
+			return gitError(url, auth, err)
 		}
 
 		for i := range packages {

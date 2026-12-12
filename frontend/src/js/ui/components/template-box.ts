@@ -51,10 +51,7 @@ export default (): m.Component<TemplateBoxProps> => {
 			}
 		},
 		view({ attrs }) {
-			let templateOrGenerator: Template | Generator | undefined = attrs.template;
-			if (!templateOrGenerator) {
-				templateOrGenerator = attrs.generator;
-			}
+			const templateOrGenerator: Template | Generator | null | undefined = attrs.template ?? attrs.generator;
 			if (!templateOrGenerator) return;
 
 			return m(

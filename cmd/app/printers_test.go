@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/BigJk/snd/printing/tcp"
+	"github.com/BigJk/snd/internal/printing/tcp"
 )
 
 // Regression test for https://github.com/BigJk/snd/issues/96: TCP Printing was

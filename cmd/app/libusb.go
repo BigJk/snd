@@ -4,8 +4,8 @@
 package main
 
 import (
-	"github.com/BigJk/snd/printing/usb"
-	"github.com/BigJk/snd/server"
+	"github.com/BigJk/snd/internal/printing/usb"
+	"github.com/BigJk/snd/internal/server"
 )
 
 // This will add the USB direct printing to the

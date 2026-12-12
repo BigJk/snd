@@ -15,7 +15,7 @@ type SelectProps = {
 	placeholder?: string;
 	keys: string[];
 	names?: string[];
-	selected: string | null;
+	selected?: string | null;
 	default?: string;
 	noDefault?: boolean;
 	width?: number;

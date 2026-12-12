@@ -4,10 +4,9 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
-	"io/ioutil"
-	stdlog "log"
 	"net/http"
 	"os"
 	"os/exec"
@@ -16,26 +15,22 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/BigJk/snd/database"
-	"github.com/BigJk/snd/log"
-	"github.com/BigJk/snd/printing/preview"
-	"github.com/BigJk/snd/rendering"
-	"github.com/BigJk/snd/server"
+	"github.com/BigJk/snd/internal/database"
+	"github.com/BigJk/snd/internal/electron"
+	"github.com/BigJk/snd/internal/log"
+	"github.com/BigJk/snd/internal/printing/preview"
+	"github.com/BigJk/snd/internal/rendering"
+	"github.com/BigJk/snd/internal/server"
 	"github.com/labstack/echo/v4"
-
-	"github.com/asticode/go-astikit"
-	"github.com/asticode/go-astilectron"
 )
 
-// Electron version to fetch
-var electronVersion = "21.0.0"
-
-// Astilectron fork (https://github.com/BigJk/astilectron) version to fetch
-var astilectronVersion = "0.0.1"
+// Electron version to download on first start. Changing it makes existing installs download the new
+// version on their next start (old versions are removed).
+var electronVersion = "45.7.0"
 
 var prev preview.Preview
 
-var mainWindow *astilectron.Window
+var desktop *electron.Launcher
 
 // This will change the starting routine so that an additional Electron window
 // will open with the frontend in it.
@@ -51,9 +46,8 @@ func init() {
 	}
 	serverOptions = append(serverOptions, server.WithPrinter(&prev), server.WithAdditionalRoutes(func(api *echo.Group) {
 		api.GET("/focusElectron", func(c echo.Context) error {
-			if mainWindow != nil {
-				go mainWindow.Show()
-				go mainWindow.Focus()
+			if desktop != nil {
+				_ = desktop.Focus()
 			}
 			return c.NoContent(http.StatusOK)
 		})
@@ -78,91 +72,68 @@ contextBridge.exposeInMainWorld("api", {
 		startServer(db, debug)
 	}()
 
-	var targetWriter io.Writer
-	if !debug {
-		targetWriter = ioutil.Discard
-	} else {
-		targetWriter = os.Stdout
+	var output io.Writer = io.Discard
+	if debug {
+		output = os.Stdout
 	}
 
 	time.Sleep(time.Millisecond * 500)
-	log.Info("If no window is opening please wait a few seconds for the dependencies to download...")
 
-	opts := astilectron.Options{
-		AppName:            "SND",
-		BaseDirectoryPath:  "./data",
-		DataDirectoryPath:  "./data",
-		AppIconDefaultPath: "icon.png",
-		AppIconDarwinPath:  "icon.icns",
-		VersionAstilectron: astilectronVersion,
-		VersionElectron:    electronVersion,
-		SingleInstance:     true,
-		ElectronSwitches: []string{
-			"--disable-http-cache",
+	opts := electron.Options{
+		Version:    electronVersion,
+		Dir:        "./data",
+		AppName:    "SND",
+		Icon:       firstExisting("./data/icon.png", "./icon.png"),
+		IconDarwin: firstExisting("./data/icon.icns", "./icon.icns"),
+		URL:        "http://127.0.0.1:7123",
+		Width:      1600,
+		Height:     920,
+		DevTools:   debug,
+		Switches:   []string{"--disable-http-cache"},
+		Output:     output,
+		Logf: func(format string, args ...any) {
+			log.Info(fmt.Sprintf(format, args...))
 		},
 	}
 
 	if isMacAppBundle() {
-		opts.BaseDirectoryPath = filepath.Join(sndDataDir, "/electron")
-		opts.DataDirectoryPath = filepath.Join(sndDataDir, "/electron")
+		// Inside the app bundle we can't write next to the executable.
+		opts.Dir = filepath.Join(sndDataDir, "/electron")
 
-		err := os.MkdirAll(opts.BaseDirectoryPath, 0777)
-		log.Info("Changed electron provision folder because of app bundle", log.WithValue("path", opts.BaseDirectoryPath), log.WithValue("mkdir error", err))
+		err := os.MkdirAll(opts.Dir, 0o755)
+		log.Info("Changed electron provision folder because of app bundle", log.WithValue("path", opts.Dir), log.WithValue("mkdir error", err))
 
-		// copy icon files to the electron folder
-		_ = exec.Command("cp", "./icon.png", filepath.Join(opts.BaseDirectoryPath, "icon.png")).Run()
-		_ = exec.Command("cp", "./icon.icns", filepath.Join(opts.BaseDirectoryPath, "icon.icns")).Run()
-
-		// check if vendor folder exists
-		if _, err := os.Stat(filepath.Join(opts.BaseDirectoryPath, "vendor")); os.IsNotExist(err) {
+		if electron.NeedsDownload(opts) {
 			_ = exec.Command("osascript", "-e", "display dialog \"Thanks for downloading Sales & Dungeons! During the first launch, we're setting things up and downloading dependencies. This may take a few moments. We appreciate your patience!\" buttons {\"OK\"} with title \"Sales & Dungeons First Start\" with icon caution").Run()
 		}
 	} else {
-		_ = os.Mkdir("./data", 0666)
+		_ = os.MkdirAll(opts.Dir, 0o755)
 	}
 
-	a, err := astilectron.New(stdlog.New(targetWriter, "", 0), opts)
+	if electron.NeedsDownload(opts) {
+		log.Info("If no window is opening please wait a few seconds for the dependencies to download...")
+	}
+
+	var err error
+	desktop, err = electron.Start(context.Background(), opts)
 	if err != nil {
 		panic(err)
 	}
-	prev.Asti = a
-
-	defer a.Close()
-	if err := a.Start(); err != nil {
-		panic(err)
-	}
-
-	w, _ := a.NewWindow("http://127.0.0.1:7123", &astilectron.WindowOptions{
-		Center: astikit.BoolPtr(true),
-		Height: astikit.IntPtr(920),
-		Width:  astikit.IntPtr(1600),
-		WebPreferences: &astilectron.WebPreferences{
-			EnableRemoteModule: astikit.BoolPtr(true),
-			WebviewTag:         astikit.BoolPtr(true),
-		},
-	})
-	if err := w.Create(); err != nil {
-		panic(err)
-	}
-
-	if debug {
-		_ = w.OpenDevTools()
-	}
-
-	mainWindow = w
+	prev.Windows = desktop
 
 	// Wait for interrupt signal to trigger shutdown of application.
 	go func() {
 		quit := make(chan os.Signal, 1)
-		signal.Notify(quit, os.Interrupt, os.Kill, syscall.SIGTERM, syscall.SIGQUIT)
+		signal.Notify(quit, os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT)
 		recvSignal := <-quit
 
 		// Close electron.
 		log.Info("interrupt signal received", log.WithValue("signal", recvSignal))
-		a.Close()
+		desktop.Close()
 	}()
 
-	a.Wait()
+	// Returns once all windows are closed.
+	_ = desktop.Wait()
 
 	log.Info("Shutting down...")
 
@@ -174,4 +145,14 @@ contextBridge.exposeInMainWorld("api", {
 	}
 
 	time.Sleep(time.Second * 1)
+}
+
+// firstExisting returns the first path that exists, or "" if none does.
+func firstExisting(paths ...string) string {
+	for _, p := range paths {
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	return ""
 }

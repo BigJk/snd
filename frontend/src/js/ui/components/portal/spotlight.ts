@@ -1,7 +1,7 @@
 import m from 'mithril';
 import { capitalize, debounce } from 'lodash-es';
 
-import Fuse from 'fuse.js';
+import type { FuseResult } from 'fuse.js';
 
 import guid from 'js/core/guid';
 import store, { FuseSearch } from 'js/core/store';
@@ -13,8 +13,6 @@ import Flex from 'js/ui/components/layout/flex';
 import { clearPortal } from 'js/ui/portal';
 
 const ItemHeight = 60;
-
-import FuseResult = Fuse.FuseResult;
 
 type SpotlightState = {
 	id: string;
@@ -130,10 +128,9 @@ export default (): m.Component => {
 	const footer = () =>
 		m(Flex, { className: '.pa2.bt.b--black-10', justify: 'end' }, [
 			m(
-				// @ts-ignore
 				Key,
 				{
-					key: [
+					label: [
 						m(Icon, { icon: 'arrow-down', className: '.mr1.white', size: 7 }), //
 						m(Icon, { icon: 'arrow-up', className: '.white', size: 7 }),
 					],
@@ -141,8 +138,8 @@ export default (): m.Component => {
 				},
 				'Navigate',
 			), //
-			m(Key, { key: 'enter', className: '.mr2' }, 'Open'),
-			m(Key, { key: 'esc' }, 'Exit'),
+			m(Key, { label: 'enter', className: '.mr2' }, 'Open'),
+			m(Key, { label: 'esc' }, 'Exit'),
 		]);
 
 	let listner = (e: KeyboardEvent) => {};

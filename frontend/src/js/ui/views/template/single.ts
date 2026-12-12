@@ -175,7 +175,7 @@ export default (): m.Component<SingleTemplateProps> => {
 		);
 
 	const entryElement = (entry: Entry) => {
-		const selected = state.selectedEntry && entry.id === state.selectedEntry.id;
+		const selected = !!state.selectedEntry && entry.id === state.selectedEntry.id;
 		return m(EntryListItem, {
 			entry,
 			selected,

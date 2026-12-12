@@ -3,15 +3,16 @@ import m from 'mithril';
 import { emmetHTML } from 'emmet-monaco-es';
 import { css } from 'goober';
 import * as monaco from 'monaco-editor';
-import { IModelDeltaDecoration } from 'monaco-editor';
 
 import guid from 'js/core/guid';
+
+import 'js/core/monaco/environment';
+
 import type { CompletionFunction } from 'js/core/monaco/completion';
 import * as monacoCompletion from 'js/core/monaco/completion';
-// @ts-ignore
 import theme from 'js/core/monaco/theme.json';
 
-monaco.editor.defineTheme('main', theme);
+monaco.editor.defineTheme('main', theme as monaco.editor.IStandaloneThemeData);
 
 emmetHTML(monaco);
 
@@ -58,7 +59,7 @@ export default (): m.Component<MonacoProps> => {
 						// which breaks the entire thing.
 						if (!(error as unknown)) return null;
 
-						const errorRange = new monaco.Range(error.line, 1, error.line, state.editor!.getModel().getLineMaxColumn(error.line));
+						const errorRange = new monaco.Range(error.line, 1, error.line, state.editor!.getModel()?.getLineMaxColumn(error.line) ?? 1);
 
 						console.log(error);
 
@@ -75,7 +76,7 @@ export default (): m.Component<MonacoProps> => {
 
 						return decorationOptions;
 					})
-					.filter(Boolean) as IModelDeltaDecoration[],
+					.filter(Boolean) as monaco.editor.IModelDeltaDecoration[],
 			);
 		}
 	};

@@ -4,8 +4,8 @@
 package main
 
 import (
-	"github.com/BigJk/snd/printing/windows"
-	"github.com/BigJk/snd/server"
+	"github.com/BigJk/snd/internal/printing/windows"
+	"github.com/BigJk/snd/internal/server"
 )
 
 // This will add the windows direct printing to the

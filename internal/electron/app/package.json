@@ -1,0 +1,6 @@
+{
+	"name": "sales-and-dungeons",
+	"productName": "SND",
+	"private": true,
+	"main": "main.js"
+}

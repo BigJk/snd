@@ -16,12 +16,12 @@ type TabDefinition = {
 
 type SidebarPageProps = {
 	tabs: TabDefinition[];
-	content: Record<string, () => m.Vnode | m.Vnode[]>;
+	content: Record<string, () => m.Children>;
 	/** When provided, a print preview panel is rendered alongside the content */
-	template?: Template;
-	generator?: Generator;
+	template?: Template | null;
+	generator?: Generator | null;
 	it?: any;
-	entry?: Entry;
+	entry?: Entry | null;
 	config?: any;
 	onRendered?: (html: string) => void;
 	onMessage?: (type: string, data: any) => void;

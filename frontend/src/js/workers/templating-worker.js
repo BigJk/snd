@@ -34,6 +34,34 @@ function DataImportExtension() {
 	};
 }
 
+// toCloneable returns a copy of value that can be sent to a worker via postMessage.
+// Functions (e.g. the seeded random generator in ctx.__rand) and symbols can't be
+// cloned, so they are dropped. Cyclic references are kept as-is in the copy.
+function toCloneable(value, seen = new WeakMap()) {
+	if (typeof value === 'function' || typeof value === 'symbol') {
+		return undefined;
+	}
+	if (value === null || typeof value !== 'object') {
+		return value;
+	}
+	if (seen.has(value)) {
+		return seen.get(value);
+	}
+	if (value instanceof Date || value instanceof RegExp) {
+		return value;
+	}
+
+	const copy = Array.isArray(value) ? [] : {};
+	seen.set(value, copy);
+	for (const [key, child] of Object.entries(value)) {
+		const cloned = toCloneable(child, seen);
+		if (cloned !== undefined || Array.isArray(value)) {
+			copy[key] = cloned;
+		}
+	}
+	return copy;
+}
+
 function JavascriptExecuteExtension() {
 	this.tags = ['js'];
 
@@ -46,17 +74,24 @@ function JavascriptExecuteExtension() {
 		let body = parser.parseUntilBlocks('endjs');
 		parser.advanceAfterBlockEnd();
 
+		// Pass the tag position to run() so errors can be shown at the right line.
+		args.addChild(new nodes.Literal(tok.lineno, tok.colno, tok.lineno + 1));
+		args.addChild(new nodes.Literal(tok.lineno, tok.colno, tok.colno));
+
 		return new nodes.CallExtensionAsync(this, 'run', args, [body]);
 	};
 
-	this.run = function (context, name, fn, callback) {
+	this.run = function (context, name, line, column, fn, callback) {
 		let worker = new EvalWorker();
+
+		// Errors from async extensions carry no position, so add it in the format parseError expects.
+		const fail = (message) => callback(new Error(`[Line ${line}, Column ${column}]\n  eval worker: ${message}`));
 
 		// Kill worker after timeout. This is important if
 		// the code has a infinite loop.
 		let timeout = setTimeout(() => {
 			worker.terminate();
-			callback('eval worker: timeout');
+			fail('timeout');
 		}, 1000);
 
 		// Wait for response.
@@ -67,8 +102,16 @@ function JavascriptExecuteExtension() {
 			callback(null, '');
 		};
 
-		// Send request.
-		worker.postMessage([context.ctx, fn()]);
+		// Errors thrown by the user code (or a result that can't be cloned).
+		worker.onerror = (e) => {
+			e.preventDefault();
+			clearTimeout(timeout);
+			worker.terminate();
+			fail(e.message);
+		};
+
+		// Send request. Only plain data can be sent to the worker.
+		worker.postMessage([toCloneable(context.ctx), fn()]);
 	};
 }
 

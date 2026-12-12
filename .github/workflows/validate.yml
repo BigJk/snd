@@ -12,30 +12,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Repo
-      uses: actions/checkout@v3
-    - name: Setup Node.js environment
-      uses: actions/setup-node@v3
+      uses: actions/checkout@v7
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2
       with:
-        node-version: 18
-        cache: npm
-        cache-dependency-path: frontend/package-lock.json
+        bun-version-file: frontend/package.json
     - name: Install Frontend Dependencies
       working-directory: frontend
-      run: npm ci --loglevel verbose
+      run: bun install --frozen-lockfile
     - name: Lint Frontend
       working-directory: frontend
-      run: npm run lint && npm run format-check
+      run: bun run lint && bun run format-check
+    - name: Typecheck Frontend
+      working-directory: frontend
+      run: bun run typecheck
     - name: Build Frontend
       working-directory: frontend
-      run: npm run build
+      run: bun run build
   validate-backend:
     name: Validate Backend
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Repo
-      uses: actions/checkout@v3
+      uses: actions/checkout@v7
     - name: Setup Go environment
-      uses: actions/setup-go@v3
+      uses: actions/setup-go@v7
       with:
         cache: true
         go-version-file: go.mod

@@ -64,23 +64,21 @@ export default (): m.Component<SideMenuPagerProps> => {
 						m(SideMenu, {
 							key: key,
 							className: '.w-100',
-							items: attrs.items.filter(Boolean).map(
-								(item): SideMenuItem => ({
-									id: item.id ?? item.title,
-									title: item.title,
-									icon: item.icon,
-									active: item.title === state.active || item.id === state.active,
-									onClick: (id?: string) => {
-										if (id) {
-											state.active = id;
+							items: attrs.items.filter(Boolean).map((item): SideMenuItem => ({
+								id: item.id ?? item.title,
+								title: item.title,
+								icon: item.icon,
+								active: item.title === state.active || item.id === state.active,
+								onClick: (id?: string) => {
+									if (id) {
+										state.active = id;
 
-											if (attrs.onChange) {
-												attrs.onChange(id);
-											}
+										if (attrs.onChange) {
+											attrs.onChange(id);
 										}
-									},
-								}),
-							),
+									}
+								},
+							})),
 						}),
 					),
 					//

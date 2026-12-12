@@ -3,8 +3,8 @@ package main
 import (
 	"flag"
 	"fmt"
-	"github.com/BigJk/snd/database/memory"
-	"github.com/BigJk/snd/server"
+	"github.com/BigJk/snd/internal/database/memory"
+	"github.com/BigJk/snd/internal/server"
 	"os"
 	"time"
 )

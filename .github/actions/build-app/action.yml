@@ -23,13 +23,13 @@ runs:
   using: composite
   steps:
     - name: Checkout Repo
-      uses: actions/checkout@v3
-    - uses: actions/download-artifact@v4
+      uses: actions/checkout@v7
+    - uses: actions/download-artifact@v8
       with:
         name: snd-frontend
         path: frontend/dist
     - name: Setup Go environment
-      uses: actions/setup-go@v3
+      uses: actions/setup-go@v7
       with:
         cache: true
         go-version-file: go.mod
@@ -64,7 +64,7 @@ runs:
       id: sha
       run: echo "short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT 
     - name: Archive Build
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         path: build/release/
         name: ${{ inputs.artifact-name }}-${{ github.ref_name }}

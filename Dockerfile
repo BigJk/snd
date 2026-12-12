@@ -1,5 +1,5 @@
 # Build image
-FROM golang:1.25-bookworm AS build-stage
+FROM golang:1.26-bookworm AS build-stage
 
 ENV SND_TAGS=LIBUSB
 ENV SND_RELEASE_DIR=/app
@@ -8,14 +8,14 @@ ENV SND_APP_NAME=snd
 WORKDIR /build
 RUN mkdir /app
 
-RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash
+COPY --from=oven/bun:1.4.3 /usr/local/bin/bun /usr/local/bin/bun
 RUN apt-get update -y &&\
-    apt-get -y install libusb-1.0-0-dev pkg-config nodejs bzip2 &&\
+    apt-get -y install libusb-1.0-0-dev pkg-config bzip2 &&\
     apt-get -y clean &&\
     apt-get autoremove &&\
     rm -rf /var/lib/apt/lists/*
 COPY . .
-RUN cd /build/frontend && npm ci && npm cache clean --force && npm run build
+RUN cd /build/frontend && bun install --frozen-lockfile && bun run build
 
 RUN ./build.sh
 

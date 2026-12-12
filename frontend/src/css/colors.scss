@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 @use 'sass:color';
 
@@ -12,59 +13,59 @@ $colours: (
 );
 
 @mixin linear-gradient($direction, $color-stops...) {
-	background: nth(nth($color-stops, 1), 1);
+	background: list.nth(list.nth($color-stops, 1), 1);
 	background: -webkit-linear-gradient(legacy-direction($direction), $color-stops);
 	background: linear-gradient($direction, $color-stops);
 }
 
 :root {
 	@each $i in $colours {
-		--col-#{nth($i, 1)}: #{nth($i, 2)};
-		--col-#{nth($i, 1)}-lighten: #{color.adjust(nth($i, 2), $lightness: 10%)};
-		--col-#{nth($i, 1)}-darken: #{color.adjust(nth($i, 2), $lightness: -10%)};
-		--col-#{nth($i, 1)}-muted: #{color.adjust(nth($i, 2), $alpha: -0.9)};
+		--col-#{list.nth($i, 1)}: #{list.nth($i, 2)};
+		--col-#{list.nth($i, 1)}-lighten: #{color.adjust(list.nth($i, 2), $lightness: 10%)};
+		--col-#{list.nth($i, 1)}-darken: #{color.adjust(list.nth($i, 2), $lightness: -10%)};
+		--col-#{list.nth($i, 1)}-muted: #{color.adjust(list.nth($i, 2), $alpha: -0.9)};
 	}
 }
 
 @each $i in $colours {
-	.bg-#{nth($i, 1)} {
-		background: nth($i, 2);
+	.bg-#{list.nth($i, 1)} {
+		background: list.nth($i, 2);
 	}
-	.bg-#{nth($i, 1)}-lighten {
-		background: color.adjust(nth($i, 2), $lightness: 10%);
+	.bg-#{list.nth($i, 1)}-lighten {
+		background: color.adjust(list.nth($i, 2), $lightness: 10%);
 	}
-	.bg-#{nth($i, 1)}-darken {
-		background: color.adjust(nth($i, 2), $lightness: -10%);
+	.bg-#{list.nth($i, 1)}-darken {
+		background: color.adjust(list.nth($i, 2), $lightness: -10%);
 	}
-	.bg-#{nth($i, 1)}-muted {
-		background: color.adjust(nth($i, 2), $alpha: -0.9);
+	.bg-#{list.nth($i, 1)}-muted {
+		background: color.adjust(list.nth($i, 2), $alpha: -0.9);
 	}
-	.bg-#{nth($i, 1)}-muted-05 {
-		background: color.adjust(nth($i, 2), $alpha: -0.95);
+	.bg-#{list.nth($i, 1)}-muted-05 {
+		background: color.adjust(list.nth($i, 2), $alpha: -0.95);
 	}
-	.hover-bg-#{nth($i, 1)}-muted:hover {
+	.hover-bg-#{list.nth($i, 1)}-muted:hover {
 		transition: 200ms ease-in-out;
-		background: color.adjust(nth($i, 2), $alpha: -0.9);
+		background: color.adjust(list.nth($i, 2), $alpha: -0.9);
 	}
-	.hover-bg-#{nth($i, 1)}-lighten:hover {
+	.hover-bg-#{list.nth($i, 1)}-lighten:hover {
 		transition: 200ms ease-in-out;
-		background: color.adjust(nth($i, 2), $lightness: 10%);
+		background: color.adjust(list.nth($i, 2), $lightness: 10%);
 	}
-	.hover-bg-#{nth($i, 1)}:hover {
+	.hover-bg-#{list.nth($i, 1)}:hover {
 		transition: 200ms ease-in-out;
-		background: nth($i, 2);
+		background: list.nth($i, 2);
 	}
-	.col-#{nth($i, 1)} {
-		color: nth($i, 2);
+	.col-#{list.nth($i, 1)} {
+		color: list.nth($i, 2);
 	}
-	.b--col-#{nth($i, 1)} {
-		border-color: nth($i, 2);
+	.b--col-#{list.nth($i, 1)} {
+		border-color: list.nth($i, 2);
 	}
-	.b--col-#{nth($i, 1)}-muted {
-		border-color: color.adjust(nth($i, 2), $alpha: -0.9);
+	.b--col-#{list.nth($i, 1)}-muted {
+		border-color: color.adjust(list.nth($i, 2), $alpha: -0.9);
 	}
-	.b--col-#{nth($i, 1)}-darken {
-		border-color: color.adjust(nth($i, 2), $lightness: -10%);
+	.b--col-#{list.nth($i, 1)}-darken {
+		border-color: color.adjust(list.nth($i, 2), $lightness: -10%);
 	}
 }
 

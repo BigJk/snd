@@ -34,7 +34,7 @@ type FileBrowserState = {
 	currentFiles: FileInfo[];
 };
 
-const fileNameIconMappings = {
+const fileNameIconMappings: Record<string, string> = {
 	'.png': 'image',
 	'.jpg': 'image',
 	'.jpeg': 'image',

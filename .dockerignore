@@ -2,3 +2,4 @@ LICENSE
 README.md
 Dockerfile
 .github
+frontend/node_modules

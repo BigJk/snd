@@ -11,19 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v3
-      - name: Setup Node.js environment
-        uses: actions/setup-node@v3
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: 18
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          bun-version-file: frontend/package.json
       - name: Install Frontend Dependencies
         working-directory: frontend
-        run: npm ci
+        run: bun install --frozen-lockfile
       - name: Build Frontend
         working-directory: frontend
-        run: npm run build
+        run: bun run build
       - name: Archive Frontend
         uses: actions/upload-artifact@v4
         with:
@@ -68,7 +66,7 @@ jobs:
             artifact-name: "snd-linux-armv7-headless"
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Install libusb
         if: matrix.libusb
         run: sudo apt-get install libusb-1.0-0-dev pkg-config && pkg-config --cflags libusb-1.0
@@ -98,7 +96,7 @@ jobs:
             artifact-name: "snd-windows-libusb"
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Prepare libusb
         if: matrix.libusb
         uses: msys2/setup-msys2@v2
@@ -142,7 +140,7 @@ jobs:
 
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Install libusb
         if: matrix.libusb
         run: brew install libusb pkg-config && pkg-config --cflags libusb-1.0
@@ -173,7 +171,7 @@ jobs:
             mac-app-bundle: "true"
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Install libusb
         if: matrix.libusb
         run: brew install libusb pkg-config && pkg-config --cflags libusb-1.0
@@ -276,7 +274,7 @@ jobs:
     needs: [build-linux-app, build-windows-app, build-darwin-amd64-app, build-darwin-arm64-app, build-android-app]
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Download Artifacts
         uses: actions/download-artifact@v4
         with:
